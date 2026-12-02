@@ -3,23 +3,23 @@ from typing import Literal, Optional
 from pydantic import BaseModel, Field
 from langchain.agents import create_agent
 from langgraph.types import interrupt
-from tools import llm, MENU, get_price, is_open, search_faq, save_order
+from tools import llm, FOOD_CATEGORIES, get_price, is_open, search_faq, save_order
 
 log = logging.getLogger("team")
 
 class Order(BaseModel):
     name: str = Field(description="Customer's first name")
-    item: Literal["plum cake", "chocolate cake", "cupcake"] = Field(description="Menu item")
+    item: Literal["surplus meal", "packed meal", "grocery pack"] = Field(description="Menu item")
     qty: int = Field(description="How many", ge=1)
-    date: str = Field(description="Pickup date as the customer said it")
-    eggless: bool = Field(description="True if the customer asked for eggless")
+    date: str = Field(description="Pickup date as the donor said it")
+    eggless: bool = Field(description="True if the donor asked for eggless")
 
 class OrderCheck(BaseModel):
     complete: bool = Field(description="True only if name, item, quantity and pickup date are ALL given")
     order: Optional[Order] = Field(default=None, description="Fill only when complete is true")
 
-SALES_PROMPT = """You are Sales & Support for Sweet Crumbs Home Bakery.
-Use get_price, is_open and search_faq; never guess. If the customer wants to order,
+SALES_PROMPT = """You are Sales & Support for SharePlate.
+Use get_price, is_open and search_faq; never guess. If the donor wants to order,
 make sure you have name, item, quantity, pickup date and eggless; ask for anything missing.
 When an order is complete, tell them the total and that the owner will confirm it. Under 60 words."""
 
@@ -32,14 +32,14 @@ def sales(state: dict) -> dict:
     check = checker.invoke(state["message"])
     if check.complete and check.order:
         o = check.order.model_dump()
-        o["total"] = MENU[o["item"]] * o["qty"]
+        o["total"] = FOOD_CATEGORIES[o["item"]] * o["qty"]
         update["order"] = o
     log.info("sales: order=%s", update.get("order"))
     return update
 
 def marketing(state: dict) -> dict:
     post = llm.invoke([
-        ("system", "You write short, warm Instagram posts for Sweet Crumbs Home Bakery. "
+        ("system", "You write short, warm Instagram posts for SharePlate. "
                    "Under 40 words. Never invent prices or offers the owner didn't give."),
         ("human", state["message"])]).content
     log.info("marketing: draft post written")
@@ -55,7 +55,7 @@ def owner_approval(state: dict) -> dict:
 def operations(state: dict) -> dict:
     o = state["order"]
     save_order(o)
-    invoice = (f"INVOICE · Sweet Crumbs Home Bakery\n{o['name']} · {o['qty']} x {o['item']}"
+    invoice = (f"INVOICE · SharePlate\n{o['name']} · {o['qty']} x {o['item']}"
                f"{' (eggless)' if o['eggless'] else ''} · pickup {o['date']}\nTotal: Rs {o['total']}")
     log.info("operations: saved and invoiced Rs %s", o["total"])
     return {"invoice": invoice, "reply": f"Confirmed, {o['name']}!\n{invoice}",
