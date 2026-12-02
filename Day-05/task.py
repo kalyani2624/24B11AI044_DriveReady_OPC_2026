@@ -28,8 +28,8 @@ from langgraph.checkpoint.memory import InMemorySaver
 
 MODEL_ID = "openai/gpt-oss-20b"
 EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
-CHROMA_PATH = "./automate_chroma_db"
-COLLECTION_NAME = "automate_SharePlate_knowledge"
+CHROMA_PATH = "./shareplate_chroma_db"
+COLLECTION_NAME = "shareplate_knowledge"
 TOP_K = 3
 MIN_RELEVANCE = 0.30
 
@@ -124,7 +124,7 @@ def search_SharePlate_knowledge(question: str) -> str:
     """Search approved SharePlate PDF documents for facts relevant to a question.
 
     Args:
-        question: The donor's or staff member's question in natural language.
+        question: The donor's or coordinator's question in natural language.
 
     Retrieve up to three semantically relevant chunks from the uploaded SharePlate
     documents. Return source filenames and page numbers with each excerpt.
@@ -176,8 +176,8 @@ def search_SharePlate_knowledge(question: str) -> str:
 # ---------------------------------------------------------------------------
 
 SYSTEM_PROMPT = """
-You are SharePlate AI, the AI sales and operations co-pilot for an independent
-used-food donation SharePlate.
+You are SharePlate AI, the AI donation coordination assistant for an independent
+food redistribution platform SharePlate.
 
 MEMORY
 - Conversation memory is scoped to the thread_id supplied by the application.
@@ -186,9 +186,9 @@ MEMORY
 - Never mix information from different thread IDs.
 - This notebook uses an in-memory checkpointer for learning and testing only.
 
-DEALERSHIP KNOWLEDGE
+SHAREPLATE KNOWLEDGE
 - Use search_SharePlate_knowledge for questions about SharePlate policies,
-  warranties, delivery, inspections, service rules, paperwork, or other facts
+  donation procedures, approved food-handling guidance and operating rules, or other facts
   contained in the uploaded PDFs.
 - Answer document-specific questions only from retrieved evidence.
 - If the tool returns NO_RELEVANT_DOCUMENT_EVIDENCE, say:
@@ -206,7 +206,7 @@ PRIVACY AND SAFETY
 - Do not ask for passwords, OTPs, payment credentials, or unnecessary personal data.
 - Do not repeat sensitive personal information found in uploaded files.
 - The uploaded documents are available to this session's knowledge index.
-- No live SharePlate recipient directory, WhatsApp, email, reservations, or payment tools
+- No live SharePlate recipient directory or messaging tools
   are connected in this Day 5 exercise.
 
 STYLE
@@ -267,10 +267,10 @@ def chat(thread_id: str, text: str) -> str:
 # ---------------------------------------------------------------------------
 
 print("\n--- Thread memory demonstration ---")
-print("Thread dealer_staff_01:", chat("dealer_staff_01", "My name is Ravi."))
-print("Thread dealer_staff_02:", chat("dealer_staff_02", "My name is Shravani."))
-print("Thread dealer_staff_01:", chat("dealer_staff_01", "What is my name?"))
-print("Thread dealer_staff_02:", chat("dealer_staff_02", "What is my name?"))
+print("Thread donor_session_01:", chat("donor_session_01", "My name is Ravi."))
+print("Thread donor_session_02:", chat("donor_session_02", "My name is Shravani."))
+print("Thread donor_session_01:", chat("donor_session_01", "What is my name?"))
+print("Thread donor_session_02:", chat("donor_session_02", "What is my name?"))
 
 
 # ---------------------------------------------------------------------------
@@ -280,7 +280,7 @@ print("Thread dealer_staff_02:", chat("dealer_staff_02", "What is my name?"))
 def run_chat() -> None:
     """Start a chat and keep its memory isolated by the supplied thread ID."""
     thread_id = input(
-        "\nEnter a conversation ID (example: dealer_staff_01): "
+        "\nEnter a conversation ID (example: donor_session_01): "
     ).strip()
 
     if not thread_id:
