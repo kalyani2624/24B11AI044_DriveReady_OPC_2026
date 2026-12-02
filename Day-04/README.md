@@ -1,65 +1,35 @@
-# Day 4 — SharePlate AI: Agent Tools and Google Sheets
+# Day 4 — Agent Tools and Google Sheets
 
-Day 4 adapts the 26 November class's SharePlate agent exercise to the SharePlate AI used-food donation SharePlate assistant.
+## Objective
 
-## What this task builds
+Connect the SharePlate agent to well-defined tools and practise validating and storing structured records.
 
-A LangChain agent with three tools connected to a private Google Sheets workbook:
+## Tools
 
-1. `search_recipient directory` — searches SharePlate donation rows marked `AVAILABLE`.
-2. `calculate_donation_emi` — calculates an estimated loan EMI using deterministic Python maths.
-3. `save_qualified_lead` — validates and appends a donor enquiry to a separate Leads worksheet after explicit consent.
+- `search_recipients`: searches authorised NGO and volunteer records.
+- `validate_donation`: checks that required donation fields are present and valid.
+- `save_donation_request`: records a donation request after the required confirmation and consent.
 
-The agent uses `create_agent`, `ChatGroq`, the LangChain `@tool` decorator, and a Pydantic `LeadRecord` schema.
+## Concepts
 
-## Run in Google Colab
+- Function calling and the `@tool` decorator.
+- Tool names, descriptions, type hints and validation.
+- Pydantic models for structured data.
+- Google Sheets access and row insertion.
+- Handling missing inputs, API errors and rate limits.
 
-1. Open `task.py` in Google Colab (or upload it into a notebook).
-2. Install packages:
+## Donation record fields
 
-```bash
-pip install -U langchain langchain-groq gspread google-auth pydantic
-```
+A donation record may include donation ID, donor organisation, food category, quantity, preparation time, pickup location, available-until time and status. Recipient records may include organisation name, service location, stated capacity, accepted categories, availability and last verification time.
 
-3. Add a Colab Secret named `GROQ_API_KEY`, paste your own API key, and enable notebook access.
-4. Run the script and approve Google Sheets access.
-5. The script opens or creates **SharePlate AI - Dealership CRM** in your signed-in Google account.
-6. Add authorised donation records to the `Recipients` worksheet using the exact headers below.
-7. Test recipient directory searches, EMI calculations, and consent-based lead saving.
+## Run
 
-## Recipients worksheet columns
+1. Install the dependencies listed in the source file.
+2. Configure the required API key securely.
+3. Authorise Google Sheets access if the exercise uses a Sheet.
+4. Add only sample or authorised records with the expected column names.
+5. Test valid, incomplete and invalid donation requests.
 
-`donation_id, make, model, variant, year, asking_price_inr, fuel_type, transmission, odometer_km, location, status, last_verified_at`
+## Safety
 
-Only rows with status `AVAILABLE` are returned. Use real, SharePlate-authorised records; the project does not generate sample recipient capacity.
-
-## Leads worksheet columns
-
-`lead_id, created_at_utc, donor_name, contact, budget_max_inr, preferred_donation, fuel_preference, transmission_preference, location, purchase_timeline, notes, consent_confirmed`
-
-The lead tool refuses to save unless `consent_confirmed` is true. The assistant is instructed to request explicit permission first.
-
-## Concepts from the class
-
-- AI vs agent: a model generates; tools perform actions.
-- Function calling: the model selects a tool and supplies arguments; the application executes it.
-- `@tool`: exposes a documented Python function to the agent.
-- Tool design: meaningful names, type hints, clear docstrings, one responsibility, and input validation.
-- Agent construction: model + tools + system prompt using `create_agent`.
-- Pydantic: validates structured lead information.
-- Rate limits: handles HTTP 429 gracefully; each participant should use their own API key.
-
-## Safety and limitations
-
-- The workbook is private to the Google account that authorises it.
-- No live SharePlate data is included. Add and maintain your own Recipients rows.
-- No WhatsApp, email, donor messaging, reservation, or payment integration is connected.
-- It cannot verify ownership, accident history, insurance, finance eligibility, legal status, or physical donation condition.
-- EMI is an estimate, not a lender quotation.
-- Never upload API keys, donor personal data, or SharePlate credentials to GitHub.
-
-## OPC submission files
-
-- `task.py` — required Python source.
-- `README.md` — task and implementation documentation.
-- `test.csv` — manual evaluation prompts.
+A successful schema validation does not mean that food is safe. Food condition and recipient suitability require human verification. Do not automatically confirm a collection.
