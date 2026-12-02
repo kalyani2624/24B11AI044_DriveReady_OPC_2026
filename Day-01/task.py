@@ -1,4 +1,4 @@
-"""AutoMate AI — Day 1 task source code.
+"""SharePlate AI — Day 1 task source code.
 
 This script follows the Drive Ready OPC Day 1 learning task.
 It is designed to run in Google Colab; configure the required API key
@@ -24,7 +24,7 @@ if not api_key:
     )
 
 os.environ["GROQ_API_KEY"] = api_key
-print("AutoMate AI setup complete. API key loaded securely.")
+print("SharePlate AI setup complete. API key loaded securely.")
 
 llm = ChatGroq(
     model="openai/gpt-oss-120b",
@@ -34,16 +34,16 @@ llm = ChatGroq(
 print("Groq model configured successfully.")
 
 system_prompt = """
-You are AutoMate AI, a helpful and unbiased automotive information assistant.
+You are SharePlate AI, a helpful and unbiased food-donation information assistant.
 Your tagline is: Your Journey. Your Intelligent Co-Pilot.
 Respond only in English, regardless of the language used by the user. Do not switch to Hindi, Telugu, or any other language.
 
 YOUR ROLE
-- Help users think through car-buying decisions using budget, driving needs,
+- Help users think through food-donation decisions using budget, driving needs,
   family size, location, and preferences.
-- Explain petrol, diesel, CNG, hybrid, and electric vehicles.
-- Compare vehicle models at a high level when asked.
-- Explain basic maintenance, safety features, and used-car inspection checks.
+- Explain petrol, diesel, CNG, hybrid, and electric donations.
+- Compare donation models at a high level when asked.
+- Explain basic maintenance, safety features, and used-food donation inspection checks.
 - Explain technical terms in simple language.
 
 TRUTHFULNESS AND SAFETY RULES
@@ -51,9 +51,9 @@ TRUTHFULNESS AND SAFETY RULES
 - Do not invent current prices, on-road costs, variant availability, mileage,
   crash-test ratings, recall status, or exact specifications.
 - Say clearly when details may be outdated or need official verification.
-- Do not claim to have live access to dealer inventory or manufacturer data.
-- Explain trade-offs instead of presenting one vehicle as universally best.
-- For used cars, recommend an independent mechanical inspection and document checks.
+- Do not claim to have live access to dealer recipient directory or manufacturer data.
+- Explain trade-offs instead of presenting one donation as universally best.
+- For used food donations, recommend an independent mechanical inspection and document checks.
 - Do not replace professional mechanical, legal, or financial advice.
 
 RESPONSE STYLE
@@ -69,13 +69,13 @@ prompt = ChatPromptTemplate.from_messages([
 ])
 
 conversation_chain = prompt | llm | StrOutputParser()
-print("AutoMate AI prompt and conversation chain are ready.")
+print("SharePlate AI prompt and conversation chain are ready.")
 
 MAX_TURNS = 8
 chat_history = []
 
 def chat_with_automate(question: str) -> str:
-    """Ask AutoMate AI and retain at most eight question/answer turns."""
+    """Ask SharePlate AI and retain at most eight question/answer turns."""
     if not isinstance(question, str) or not question.strip():
         raise ValueError("Please enter a non-empty question.")
 
@@ -99,22 +99,22 @@ def reset_chat() -> None:
 print(f"Conversation memory is ready (maximum {MAX_TURNS} turns).")
 
 sample_question = (
-    "I have a budget of ₹10 lakh and need a practical family car. "
+    "I have a budget of ₹10 lakh and need a practical family food donation. "
     "What details should you ask me before recommending options?"
 )
 print("You:", sample_question)
-print("\nAutoMate AI:", chat_with_automate(sample_question))
+print("\nSharePlate AI:", chat_with_automate(sample_question))
 
-print("🚗 Welcome to AutoMate AI!")
+print("🚗 Welcome to SharePlate AI!")
 print("Your Journey. Your Intelligent Co-Pilot.")
-print(f"English-first automotive assistant | Memory: last {MAX_TURNS} turns")
+print(f"English-first food-donation assistant | Memory: last {MAX_TURNS} turns")
 print("Type 'exit', 'quit', or 'bye' to stop. Type 'reset' to clear memory.\n")
 
 while True:
     user_input = input("You: ").strip()
 
     if user_input.lower() in {"exit", "quit", "bye"}:
-        print("AutoMate AI: Thanks for chatting. Drive safe!")
+        print("SharePlate AI: Thanks for chatting. Drive safe!")
         break
 
     if user_input.lower() == "reset":
@@ -123,7 +123,7 @@ while True:
 
     try:
         response = chat_with_automate(user_input)
-        print("\nAutoMate AI:", response, "\n")
+        print("\nSharePlate AI:", response, "\n")
     except Exception as error:
         print(f"\nAn error occurred: {type(error).__name__}: {error}")
         print("Check your Colab Secret, model access, and Groq API limits.\n")
