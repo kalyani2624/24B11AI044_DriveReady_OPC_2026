@@ -1,10 +1,10 @@
-# Day 9 Telegram rental desk
+# Day 9 Telegram donation desk
 
 The December 2 class connected Telegram, Google Sheets and Gmail directly to a
-bakery bot. This rental adaptation uses those three interfaces and the
+SharePlate bot. This donation adaptation uses those three interfaces and the
 standalone project's fleet calendar. Run the independent, offline exercise
 from the repository root with `.\.venv\Scripts\python.exe Day-09\task.py`.
-It simulates two renters and an owner. External deliveries are captured locally.
+It simulates two NGO partners and an owner. External deliveries are captured locally.
 
 ## Live setup
 
@@ -21,33 +21,33 @@ Create a tab named exactly Rentals with the headers below in row 1.
 Booking ID | Renter alias | Car ID | Pickup IST | Return IST | Base hire INR
 ```
 
-In AutoMate-AI/.env set AUTOMATE_SHEET_ID to the part of the workbook URL
+In SharePlate-AI/.env set AUTOMATE_SHEET_ID to the part of the workbook URL
 between /d/ and /edit, and GOOGLE_APPLICATION_CREDENTIALS to the absolute
 JSON file path. Restart the bot after editing. An owner-approved demo request
 should produce one row beginning RENT-. If delivery fails, fix the access or
 tab name and repeat the same approval. [Service account setup](https://docs.gspread.org/en/latest/oauth2.html)
 
-The offline exercise covers the renter buttons: Browse cars, select a vehicle,
-enter dates, review the price, submit a request and check My bookings.
+The offline exercise covers the NGO partner buttons: Browse food donations, select a donation,
+enter dates, review the price, submit a request and check My collections.
 
 1. Use Telegram's official @BotFather and /newbot. Put TELEGRAM_BOT_TOKEN in
-   AutoMate-AI/.env. Start with OWNER_CHAT_ID=0, send /myid in a private chat,
+   SharePlate-AI/.env. Start with OWNER_CHAT_ID=0, send /myid in a private chat,
    replace 0 with your numeric ID and restart the bot.
 2. Enable Google Sheets and Drive APIs for your Google Cloud project. Share a
    workbook with the service account as Editor. Create a Rentals tab with
-   columns booking ID, renter alias, car ID, pickup, return and base INR.
+   columns collection ID, NGO partner alias, food donation ID, pickup, return and base INR.
    Set GOOGLE_APPLICATION_CREDENTIALS to the private JSON's absolute path and
    AUTOMATE_SHEET_ID to the workbook ID.
 3. Configure GMAIL_ADDRESS, GMAIL_APP_PASSWORD and OWNER_EMAIL. Use the sending
    account's app password with two-step verification. Keep credentials private.
-4. Install AutoMate-AI/requirements.txt with the project interpreter and run
-   `.\.venv\Scripts\python.exe AutoMate-AI\bot.py`. Use a second private
-   Telegram account to try the customer flow. All times are IST.
+4. Install SharePlate-AI/requirements.txt with the project interpreter and run
+   `.\.venv\Scripts\python.exe SharePlate-AI\bot.py`. Use a second private
+   Telegram account to try the donor flow. All times are IST.
 
 Send `/quote Vizag | 2026-12-18 18:00 | 2026-12-20 18:00` using future dates.
 Then send `/rent Ravi | VIZ-01 | 2026-12-18 18:00 | 2026-12-20 18:00`.
 The owner reviews the trip and base price. Approval confirms availability,
-notifies the renter, writes the Rentals row and emails the owner. A decline
-only notifies the renter. Repeat the same approval command to retry unfinished
+notifies the NGO partner, writes the Rentals row and emails the owner. A decline
+only notifies the NGO partner. Repeat the same approval command to retry unfinished
 deliveries. A network failure after Gmail accepts a message can produce a
 duplicate on retry. The /promo command returns a draft in the owner's chat.
