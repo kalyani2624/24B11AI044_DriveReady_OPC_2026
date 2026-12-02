@@ -1,53 +1,32 @@
-# Day 9 Telegram donation desk
+# Day 9 — Telegram, Google Sheets and Gmail
 
-The December 2 class connected Telegram, Google Sheets and Gmail directly to a
-SharePlate bot. This donation adaptation uses those three interfaces and the
-standalone project's fleet calendar. Run the independent, offline exercise
-from the repository root with `.\.venv\Scripts\python.exe Day-09\task.py`.
-It simulates two NGO partners and an owner. External deliveries are captured locally.
+## Objective
 
-## Live setup
+Connect the SharePlate workflow to communication and record-keeping services, with consent and human approval.
 
-The website transfers the selected model and dates to the bot. Telegram also
-offers day and hour buttons, a next-week option, and an optional contact-sharing
-button. The bot verifies the Telegram contact belongs to the sender.
+## Integration roles
 
-For Google Sheets, enable Google Sheets API and Google Drive API in the same
-Google Cloud project as your service account. Download its JSON key into a
-private directory. Share your workbook with the JSON's client_email as Editor.
-Create a tab named exactly Rentals with the headers below in row 1.
+- **Telegram:** receive donation enquiries and send status notifications.
+- **Google Sheets:** store authorised donation and recipient records.
+- **Gmail:** send approved email notifications or summaries.
 
-```text
-Booking ID | Renter alias | Car ID | Pickup IST | Return IST | Base hire INR
-```
+## Donation workflow
 
-In SharePlate-AI/.env set AUTOMATE_SHEET_ID to the part of the workbook URL
-between /d/ and /edit, and GOOGLE_APPLICATION_CREDENTIALS to the absolute
-JSON file path. Restart the bot after editing. An owner-approved demo request
-should produce one row beginning RENT-. If delivery fails, fix the access or
-tab name and repeat the same approval. [Service account setup](https://docs.gspread.org/en/latest/oauth2.html)
+1. A donor submits a donation request through the configured channel.
+2. The assistant collects required details and checks for missing information.
+3. The workflow searches authorised recipient records.
+4. An authorised person reviews the proposed match.
+5. After approval, the system updates the record and prepares notifications.
+6. The workflow records delivery status and any errors.
 
-The offline exercise covers the NGO partner buttons: Browse food donations, select a donation,
-enter dates, review the price, submit a request and check My collections.
+## Setup
 
-1. Use Telegram's official @BotFather and /newbot. Put TELEGRAM_BOT_TOKEN in
-   SharePlate-AI/.env. Start with OWNER_CHAT_ID=0, send /myid in a private chat,
-   replace 0 with your numeric ID and restart the bot.
-2. Enable Google Sheets and Drive APIs for your Google Cloud project. Share a
-   workbook with the service account as Editor. Create a Rentals tab with
-   columns collection ID, NGO partner alias, food donation ID, pickup, return and base INR.
-   Set GOOGLE_APPLICATION_CREDENTIALS to the private JSON's absolute path and
-   AUTOMATE_SHEET_ID to the workbook ID.
-3. Configure GMAIL_ADDRESS, GMAIL_APP_PASSWORD and OWNER_EMAIL. Use the sending
-   account's app password with two-step verification. Keep credentials private.
-4. Install SharePlate-AI/requirements.txt with the project interpreter and run
-   `.\.venv\Scripts\python.exe SharePlate-AI\bot.py`. Use a second private
-   Telegram account to try the donor flow. All times are IST.
+Follow the configuration instructions in the source files. Store bot tokens, API keys, service-account credentials and Gmail app passwords outside the repository. Never commit secrets or private contact data.
 
-Send `/quote Vizag | 2026-12-18 18:00 | 2026-12-20 18:00` using future dates.
-Then send `/rent Ravi | VIZ-01 | 2026-12-18 18:00 | 2026-12-20 18:00`.
-The owner reviews the trip and base price. Approval confirms availability,
-notifies the NGO partner, writes the Rentals row and emails the owner. A decline
-only notifies the NGO partner. Repeat the same approval command to retry unfinished
-deliveries. A network failure after Gmail accepts a message can produce a
-duplicate on retry. The /promo command returns a draft in the owner's chat.
+## Test
+
+Use sample records and test accounts. Check successful delivery, rejected approval, missing details, unavailable services and retry behaviour. Ensure a retry does not create duplicate donation records or send duplicate messages.
+
+## Safety
+
+Do not send messages without the required consent and approval. Do not treat a notification as proof that food was collected or distributed.
