@@ -1,12 +1,12 @@
-# Day 2 — AutoMate AI: Prompting and Python Foundations
+# Day 2 — SharePlate: Prompting and Python Foundations
 
-Day 2 applies the concepts from the 24 November class to the automotive assistant. These are foundational prompt-engineering and Python exercises; the product's initial customer segment is independent used-car dealerships.
+Day 2 applies the concepts from the 24 November class to the food donation assistant. These are foundational prompt-engineering and Python exercises; the product's initial customer segment is independent food donors and recipient organisations.
 
 ## Topics covered
 
 1. **System messages:** role, facts, rules, and response format.
-2. **Few-shot prompting:** examples guide automotive request classification. This is prompt context, not model training.
-3. **JSON output:** extract a vehicle enquiry into consistent key-value fields and validate it with Python's `json.loads()`.
+2. **Few-shot prompting:** examples guide food donation request classification. This is prompt context, not model training.
+3. **JSON output:** extract a food donation request into consistent key-value fields and validate it with Python's `json.loads()`.
 4. **Python dictionaries:** use `.get()` to provide a safe default for a missing key.
 5. **Type hints and docstrings:** document expected function inputs, outputs, and purpose.
 6. **Decorators:** add function-call logging without changing the wrapped function's core logic.
@@ -16,18 +16,18 @@ Day 2 applies the concepts from the 24 November class to the automotive assistan
 
 ## Run in Google Colab
 
-1. Open `AutoMate_AI_Day_02.ipynb` in Google Colab.
+1. Open `SharePlate_AI_Day_02.ipynb` in Google Colab.
 2. Add the `GROQ_API_KEY` secret in Colab Secrets and enable notebook access.
 3. Run the cells from top to bottom.
 4. Complete the Day 2 checklist at the end of the notebook.
 
 ## Language
 
-The AutoMate AI system prompt instructs the model to respond only in English. The notebook and documentation are in English.
+The SharePlate system prompt instructs the model to respond only in English. The notebook and documentation are in English.
 
 ## Limitations
 
-The chatbot does not access live vehicle listings, prices, specifications, recalls, or dealer inventory. Treat its answers as general guidance and verify current vehicle details with official sources.
+The chatbot does not access live food donation listings, prices, specifications, recalls, or dealer donation records. Treat its answers as general guidance and verify current food donation details with official sources.
 
 ## Stack
 
