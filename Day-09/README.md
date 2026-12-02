@@ -1,32 +1,23 @@
 # Day 9 — Telegram, Google Sheets and Gmail
 
 ## Objective
-
-Connect the SharePlate workflow to communication and record-keeping services, with consent and human approval.
+Understand how SharePlate can connect a donation workflow to communication and record-keeping services.
 
 ## Integration roles
+- **Telegram:** optional donor intake and status notifications.
+- **Google Sheets:** prototype donation and recipient records.
+- **Gmail:** administrator notifications and summaries.
 
-- **Telegram:** receive donation enquiries and send status notifications.
-- **Google Sheets:** store authorised donation and recipient records.
-- **Gmail:** send approved email notifications or summaries.
+## Workflow
+1. Receive a donor request through a configured channel.
+2. Collect and validate required donation details.
+3. Search authorised recipient records.
+4. Ask an authorised coordinator to review the proposed match.
+5. After approval, update the donation record and prepare notifications.
+6. Track collection and distribution only after confirmation.
 
-## Donation workflow
-
-1. A donor submits a donation request through the configured channel.
-2. The assistant collects required details and checks for missing information.
-3. The workflow searches authorised recipient records.
-4. An authorised person reviews the proposed match.
-5. After approval, the system updates the record and prepares notifications.
-6. The workflow records delivery status and any errors.
-
-## Setup
-
-Follow the configuration instructions in the source files. Store bot tokens, API keys, service-account credentials and Gmail app passwords outside the repository. Never commit secrets or private contact data.
-
-## Test
-
-Use sample records and test accounts. Check successful delivery, rejected approval, missing details, unavailable services and retry behaviour. Ensure a retry does not create duplicate donation records or send duplicate messages.
+## Source file scope
+The Day 9 Python file currently demonstrates a validated notification data model, Telegram-ready message formatting, administrator email formatting and an approval-guarded Google Sheets append helper. It does not yet implement a live Telegram polling/webhook bot or Gmail OAuth sending flow. Those integrations require credentials, account permissions and end-to-end testing.
 
 ## Safety
-
-Do not send messages without the required consent and approval. Do not treat a notification as proof that food was collected or distributed.
+Use sample records and test accounts first. Keep tokens and OAuth credentials outside GitHub. Do not send messages without required consent and approval. A notification is not proof that food was collected or distributed.
