@@ -1,14 +1,14 @@
-# Day 4 — AutoMate AI: Agent Tools and Google Sheets
+# Day 4 — SharePlate AI: Agent Tools and Google Sheets
 
-Day 4 adapts the 26 November class's bakery agent exercise to the AutoMate AI used-car dealership assistant.
+Day 4 adapts the 26 November class's SharePlate agent exercise to the SharePlate AI used-food donation SharePlate assistant.
 
 ## What this task builds
 
 A LangChain agent with three tools connected to a private Google Sheets workbook:
 
-1. `search_inventory` — searches dealership vehicle rows marked `AVAILABLE`.
-2. `calculate_vehicle_emi` — calculates an estimated loan EMI using deterministic Python maths.
-3. `save_qualified_lead` — validates and appends a customer enquiry to a separate Leads worksheet after explicit consent.
+1. `search_recipient directory` — searches SharePlate donation rows marked `AVAILABLE`.
+2. `calculate_donation_emi` — calculates an estimated loan EMI using deterministic Python maths.
+3. `save_qualified_lead` — validates and appends a donor enquiry to a separate Leads worksheet after explicit consent.
 
 The agent uses `create_agent`, `ChatGroq`, the LangChain `@tool` decorator, and a Pydantic `LeadRecord` schema.
 
@@ -23,19 +23,19 @@ pip install -U langchain langchain-groq gspread google-auth pydantic
 
 3. Add a Colab Secret named `GROQ_API_KEY`, paste your own API key, and enable notebook access.
 4. Run the script and approve Google Sheets access.
-5. The script opens or creates **AutoMate AI - Dealership CRM** in your signed-in Google account.
-6. Add authorised vehicle records to the `Inventory` worksheet using the exact headers below.
-7. Test inventory searches, EMI calculations, and consent-based lead saving.
+5. The script opens or creates **SharePlate AI - Dealership CRM** in your signed-in Google account.
+6. Add authorised donation records to the `Recipients` worksheet using the exact headers below.
+7. Test recipient directory searches, EMI calculations, and consent-based lead saving.
 
-## Inventory worksheet columns
+## Recipients worksheet columns
 
-`vehicle_id, make, model, variant, year, asking_price_inr, fuel_type, transmission, odometer_km, location, status, last_verified_at`
+`donation_id, make, model, variant, year, asking_price_inr, fuel_type, transmission, odometer_km, location, status, last_verified_at`
 
-Only rows with status `AVAILABLE` are returned. Use real, dealership-authorised records; the project does not generate sample stock.
+Only rows with status `AVAILABLE` are returned. Use real, SharePlate-authorised records; the project does not generate sample recipient capacity.
 
 ## Leads worksheet columns
 
-`lead_id, created_at_utc, customer_name, contact, budget_max_inr, preferred_vehicle, fuel_preference, transmission_preference, location, purchase_timeline, notes, consent_confirmed`
+`lead_id, created_at_utc, donor_name, contact, budget_max_inr, preferred_donation, fuel_preference, transmission_preference, location, purchase_timeline, notes, consent_confirmed`
 
 The lead tool refuses to save unless `consent_confirmed` is true. The assistant is instructed to request explicit permission first.
 
@@ -52,11 +52,11 @@ The lead tool refuses to save unless `consent_confirmed` is true. The assistant 
 ## Safety and limitations
 
 - The workbook is private to the Google account that authorises it.
-- No live dealership data is included. Add and maintain your own Inventory rows.
-- No WhatsApp, email, customer messaging, reservation, or payment integration is connected.
-- It cannot verify ownership, accident history, insurance, finance eligibility, legal status, or physical vehicle condition.
+- No live SharePlate data is included. Add and maintain your own Recipients rows.
+- No WhatsApp, email, donor messaging, reservation, or payment integration is connected.
+- It cannot verify ownership, accident history, insurance, finance eligibility, legal status, or physical donation condition.
 - EMI is an estimate, not a lender quotation.
-- Never upload API keys, customer personal data, or dealership credentials to GitHub.
+- Never upload API keys, donor personal data, or SharePlate credentials to GitHub.
 
 ## OPC submission files
 
