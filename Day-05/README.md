@@ -1,71 +1,36 @@
-# Day 5 — SharePlate AI: Thread Memory and RAG
+# Day 5 — Memory and Retrieval-Augmented Generation
 
-Day 5 applies the 27 November class to the SharePlate assistant. The lesson covered three kinds of memory, LangGraph thread IDs and checkpointers, embeddings, Chroma DB, chunking, similarity search, and Retrieval Augmented Generation (RAG).
+## Objective
 
-## What this task builds
+Give the SharePlate assistant conversation continuity and the ability to answer from approved reference documents.
 
-1. **Conversation memory:** a separate conversation state for each thread ID, using LangGraph `InMemorySaver`.
-2. **Knowledge retrieval:** read approved SharePlate PDFs, split them into chunks, create embeddings, and store the vectors in Chroma.
-3. **RAG tool:** retrieve up to three relevant chunks and pass evidence to the LLM.
-4. **Grounded answers:** answer from uploaded documents only; when relevant evidence is missing, tell the user it is unavailable rather than inventing a policy.
-5. **Source references:** show the source PDF filename and page with retrieved evidence.
+## Concepts
 
-## Three memory categories from class
+- Conversation memory and thread IDs.
+- Checkpointers.
+- Embeddings and vector representations.
+- Document loading and chunking.
+- Chroma vector database.
+- Similarity search.
+- Retrieval-Augmented Generation (RAG).
 
-| Memory type | What it stores | SharePlate AI example |
-|---|---|---|
-| Conversation / short-term | Current thread messages | Which donation the donor asked about a moment ago |
-| Customer / long-term | Useful donor facts across separate chats | A donor's preferred fuel or transmission, only with consent and a proper secure store |
-| Knowledge | Business documents and policies until they change | Warranty, delivery, inspection and service policies |
+## SharePlate scenario
 
-This Day 5 exercise implements thread-level conversation memory and document knowledge retrieval. It does **not** implement a durable donor-profile store. Do not confuse a thread checkpointer with long-term donor memory.
+Use approved platform FAQs, donation procedures and authorised food-handling guidance as the knowledge source. Retrieve relevant passages before generating an answer, and identify the source document where possible.
 
-## Run in Google Colab
+## RAG flow
 
-1. Open `task.py` in a Colab notebook or upload it to Colab.
-2. Install the packages:
+**Documents → text extraction → chunks → embeddings → vector store.**
 
-```bash
-pip install -U langchain langchain-groq langgraph langchain-chroma chromadb langchain-huggingface sentence-transformers langchain-community langchain-text-splitters pypdf
-```
+**Question → retrieval → relevant passages → LLM answer grounded in those passages.**
 
-3. Add `GROQ_API_KEY` under Colab Secrets and enable notebook access.
-4. Run the script and upload one or more approved, non-sensitive SharePlate PDFs.
-5. Ask questions that are answered in the PDFs and questions that are not covered.
-6. Use the thread memory demonstration to verify that one conversation does not receive another thread's name.
-7. Run the test scenarios in `test.csv`.
+## Test
 
-## Embedding and RAG flow
+- Ask questions answered by the reference documents.
+- Ask questions not covered by the documents.
+- Confirm that unsupported questions are escalated instead of answered by guessing.
+- Use separate thread IDs to check conversation isolation.
 
-**Indexing flow**
+## Limitations
 
-PDF → text extraction → chunking → embedding model → Chroma vector store.
-
-The exercise uses `sentence-transformers/all-MiniLM-L6-v2`. The same embedding model must be used for indexing and query retrieval. Chunks use a size of 800 characters and an overlap of 100 characters.
-
-**Query flow**
-
-User question → query embedding → Chroma similarity search → top 3 relevant chunks → LLM prompt with retrieved evidence → grounded answer.
-
-The relevance threshold is a prototype setting and should be evaluated against the actual SharePlate documents. Similarity is not proof that a source fully answers the question; review the retrieved excerpts and final answer.
-
-## Important memory limitations
-
-- `InMemorySaver` is for learning/testing. It stores checkpoints in RAM and loses them when the Python process or Colab runtime restarts.
-- A thread ID isolates conversations; it is not an authentication mechanism. A real application must validate the user's identity and authorise thread access.
-- The local Chroma persistence directory may survive a cell rerun in the same runtime, but Colab storage is not a guaranteed production database.
-- Production should use a persistent checkpointer/database and an access-controlled vector store, with backup, retention, and deletion policies.
-
-## Privacy and document handling
-
-Upload only documents you are authorised to use. For this SharePlate project, use business-owned FAQs, policies, warranties, inspection checklists, and service documents. Do not upload donor IDs, certificates, bank statements, or private personal records into this prototype. Do not commit PDFs or private donor data to GitHub.
-
-## Day 5 scope
-
-This task adds thread memory and SharePlate-document RAG. It does not connect live recipient directory, WhatsApp, email, collection, or payment systems. RAG answers only from the uploaded documents and cannot independently verify real-world donation condition, legal status, or current market pricing.
-
-## OPC submission files
-
-- `task.py` — Python source code.
-- `README.md` — implementation and setup details.
-- `test.csv` — manual evaluation scenarios.
+Thread memory is not user authentication. Prototype in-memory checkpoints may be lost when the process restarts. RAG similarity does not prove that food is safe; human verification remains necessary.
