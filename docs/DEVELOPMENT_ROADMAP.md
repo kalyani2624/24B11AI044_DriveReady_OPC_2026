@@ -1,94 +1,52 @@
-# AutoMate AI — Development Roadmap
-
-This roadmap is a proposed product plan. It is separate from the mentor's daily curriculum and may be adjusted as the classes progress.
+# SharePlate — Development Roadmap
+This is a proposed product roadmap, separate from the trainer's daily curriculum.
 
 ## Phase 0 — Learning foundation (Days 1–3)
+- LLM chatbot, prompts, JSON, Python foundations and first agent.
+- Test donation-related questions with synthetic examples.
+- Record unsupported answers and improve the system prompt.
 
-- [x] Day 1: basic LLM chatbot with LangChain and Groq.
-- [x] Day 2: prompting, JSON, manual memory, Python functions, decorators, and exception handling.
-- [x] Day 3: first basic LangChain agent and ten-case evaluation file.
-- [ ] Execute all notebooks and source files in Colab with working API credentials.
-- [ ] Review and record actual Day 3 test outcomes.
+## Phase 1 — Workflow discovery
+- Interview donors, NGOs and volunteers.
+- Map donation intake, food verification, matching, collection and closure.
+- Define roles, minimum data fields and human approval points.
+Deliverable: agreed workflow and sample schema.
 
-## Phase 1 — Discovery and workflow definition
+## Phase 2 — Donation and recipient records
+- Create donation and recipient templates.
+- Validate required fields and timestamps.
+- Store consented donation records in an authorised Sheet or database.
+Deliverable: reliable record capture.
 
-- Interview 5–10 independent used-car dealers.
-- Map their enquiry, inventory, and follow-up workflows.
-- Identify the most painful repeated task.
-- Define required data fields and approval boundaries.
-- Obtain permission before using any real dealership data.
+## Phase 3 — Matching assistant
+- Extract food type, quantity, pickup location and available-until time.
+- Filter recipients by location, stated capacity and availability.
+- Show source records and last-updated time.
+- Ask a human to confirm the match.
+Deliverable: traceable candidate matching, not autonomous assignment.
 
-Deliverable: validated workflow and sample data schema.
+## Phase 4 — Memory and knowledge
+- Add approved platform FAQs and food-handling guidance documents.
+- Use RAG with source references.
+- Keep conversation threads separate.
+- Escalate missing or conflicting guidance to an authorised human.
+Deliverable: grounded FAQ assistant.
 
-## Phase 2 — Inventory and lead foundation
+## Phase 5 — Workflow and human approval
+- Route donation intake, recipient search, FAQ and other requests.
+- Pause before assigning recipients or confirming collection.
+- Resume only after an authorised human decision.
+Deliverable: controlled workflow.
 
-- Create a controlled vehicle inventory template.
-- Import CSV data and connect a Google Sheet.
-- Validate records and stale timestamps.
-- Create a lead schema and basic lead logging.
-- Implement deterministic vehicle filtering.
-
-Deliverable: reliable inventory lookup and lead storage without autonomous customer messaging.
-
-## Phase 3 — Enquiry qualification assistant
-
-- Extract budget, body style, fuel, transmission, location, and purchase timeline.
-- Ask for missing information.
-- Summarise enquiries for sales staff.
-- Match enquiries against actual inventory.
-- Show source records and data freshness.
-- Require staff approval of replies.
-
-Deliverable: end-to-end enquiry qualification workflow.
-
-## Phase 4 — Messaging and follow-up
-
-- Start with one approved channel (Telegram for a low-cost prototype).
-- Add consent-aware customer communication.
-- Draft follow-up messages.
-- Track next follow-up dates and outcomes.
-- Add retries, rate limits, and audit logs.
-
-WhatsApp integration should be added only after reviewing provider access, templates, consent, and cost.
-
-Deliverable: controlled follow-up workflow.
-
-## Phase 5 — Knowledge and retrieval
-
-- Add dealership policies, FAQs, and vehicle documentation.
-- Use RAG only where source documents add value.
-- Return references to retrieved records/documents.
-- Test retrieval accuracy and unsupported-answer behaviour.
-
-Deliverable: dealership knowledge assistant.
-
-## Phase 6 — Pilot dashboard and reporting
-
-- Lead pipeline view.
-- Inventory status view.
-- Pending follow-ups.
-- Daily and weekly summaries.
-- Staff roles and permissions.
-- Usage and cost monitoring.
-
-Deliverable: pilot-ready dashboard.
+## Phase 6 — Notifications and reporting
+- Add one approved channel such as Telegram.
+- Add consent-aware donor/NGO notifications.
+- Track pending, approved, collected, cancelled and completed statuses.
+- Add retries and audit logs.
+Deliverable: controlled coordination workflow.
 
 ## Phase 7 — Multi-agent expansion
-
-Only after the single-agent workflow is stable:
-- Separate enquiry, inventory, follow-up, and reporting responsibilities.
-- Define explicit input/output contracts.
-- Add handoff limits, timeouts, and failure handling.
-- Compare multi-agent value against a simpler single-agent workflow.
-
-Deliverable: modular multi-agent system where complexity is justified.
+Only after a single-agent workflow is stable, separate intake, matching, knowledge and operations roles. Define contracts, hand-off limits and failure handling.
 
 ## Release gates
-
-Do not progress to a real customer pilot until:
-- Inventory answers are grounded in current source records.
-- No unsupported stock or price promises are made.
-- Staff approval is enforced for external messages.
-- Access controls and secret management are in place.
-- Test cases cover normal, missing, stale, and conflicting data.
-- A manual fallback exists when an integration fails.
+Do not pilot with real food until human food-safety checks, recipient confirmation, consent, access controls, secure secrets, audit records and manual fallback are in place.
