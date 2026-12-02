@@ -1,28 +1,28 @@
-# AutoMate AI — Business Model
+# SharePlate — Business Model
 
 ## 1. Customer segment
 
-Initial segment: independent used-car dealerships and small pre-owned vehicle businesses in India.
+Initial segment: independent food donors and recipient organisations and small pre-owned food donation businesses in India.
 
-Likely buyer: dealership owner or manager.  
-Daily users: sales executives and inventory coordinators.
+Likely donor: donation platform owner or manager.  
+Daily users: donation coordinators and donation records coordinators.
 
 ## 2. Customer value
 
-AutoMate AI aims to reduce manual effort in:
+SharePlate aims to reduce manual effort in:
 - Capturing and qualifying customer enquiries.
-- Searching dealer stock for suitable vehicles.
+- Searching dealer available donation records for suitable food donations.
 - Preparing consistent customer replies.
 - Recording leads and follow-up dates.
 - Reviewing pending enquiries.
 
-The value proposition must be tested with dealership interviews and a working pilot.
+The value proposition must be tested with donation platform interviews and a working pilot.
 
 ## 3. Revenue model hypotheses
 
 Potential revenue streams:
-1. Monthly per-dealership subscription.
-2. One-time onboarding and inventory-sheet setup.
+1. Monthly per-donation platform subscription.
+2. One-time onboarding and donation records-sheet setup.
 3. Higher-tier plans for multiple staff members, branches, or reporting.
 4. Paid custom integrations after the core product is reliable.
 
@@ -30,11 +30,11 @@ No fixed pricing is committed at this stage. Pricing should be based on intervie
 
 ## 4. Go-to-market approach
 
-1. Interview 5–10 independent used-car dealers.
-2. Observe how enquiries and inventory are currently handled.
+1. Interview 5–10 independent used-food dealers.
+2. Observe how enquiries and donation records are currently handled.
 3. Select one recurring, costly workflow.
 4. Build a small prototype around that workflow.
-5. Pilot with one dealership using sample or explicitly authorised data.
+5. Pilot with one donation platform using sample or explicitly authorised data.
 6. Measure time saved, lead completeness, follow-up completion, and data errors.
 7. Iterate before charging or expanding.
 
@@ -54,8 +54,8 @@ Use ordinary code for exact calculations, scheduled jobs, filtering, and validat
 
 | Risk | Mitigation |
 |---|---|
-| Incorrect inventory answer | Read live approved records, show update time, fail closed when unclear |
-| Wrong vehicle details | Do not infer specs; require source-backed records |
+| Incorrect donation records answer | Read live approved records, show update time, fail closed when unclear |
+| Wrong food donation details | Do not infer specs; require source-backed records |
 | Unwanted customer messages | Human approval and consent-aware messaging |
 | API cost growth | Token limits, model routing, caching where safe, usage monitoring |
 | Staff resistance | Fit the existing workflow and keep the interface simple |
