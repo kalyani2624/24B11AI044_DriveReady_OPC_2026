@@ -1,6 +1,6 @@
 # Day 7 owner approval with LangGraph in VS Code
 
-This preparation exercise moves AutoMate AI development from Colab to VS Code.
+This preparation exercise moves SharePlate AI development from Colab to VS Code.
 Open the repository folder in VS Code and select the Python interpreter at
 `.venv\Scripts\python.exe` using **Python: Select Interpreter**.
 
@@ -27,7 +27,7 @@ after reopening the terminal to verify the environment is reusable.
 ## Daily practical: owner approval
 
 Run `.\.venv\Scripts\python.exe Day-07\task.py` from the repository root.
-Try `Ravi, plum cake, 3, 2026-12-01`. Sales calculates INR 1500. The graph
+Try `Ravi, surplus meal, 3, 2026-12-01`. Sales calculates INR 1500. The graph
 pauses with an in-memory checkpoint and resumes the same thread after the owner
 answers. Only an explicit yes writes the order to `data/orders.csv`. Try no,
 then a malformed order, and check that neither adds a row. Enter quit to exit.
