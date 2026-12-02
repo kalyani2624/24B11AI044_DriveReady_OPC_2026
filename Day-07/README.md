@@ -1,34 +1,30 @@
-# Day 7 owner approval with LangGraph in VS Code
+# Day 7 — Human Hand-off and Approval
 
-This preparation exercise moves SharePlate AI development from Colab to VS Code.
-Open the repository folder in VS Code and select the Python interpreter at
-`.venv\Scripts\python.exe` using **Python: Select Interpreter**.
+## Objective
 
-From the repository root, the initial PowerShell setup is
+Add a human approval point to the SharePlate workflow so important actions are not completed automatically.
 
-```powershell
-py -3.11 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r Day-07\requirements.txt
-```
+## Workflow
 
-To configure Groq locally, put your key in `Day-07/.env` under the name
-`GROQ_API_KEY`. Git ignores this file. Run the verification from the repository root.
+1. Receive a donation request.
+2. Collect and validate the required details.
+3. Identify potential recipient organisations.
+4. Pause the workflow for authorised human review.
+5. Continue only after an approval decision.
+6. Record the decision and updated status.
 
-```powershell
-.\.venv\Scripts\python.exe Day-07\check_setup.py
-```
+## Concepts
 
-Check that the printed Python path is inside the project's `.venv` and that
-`Package imports worked!` appears. The final line reports whether a key is present.
-The check runs locally and makes zero API requests. Run the same command again
-after reopening the terminal to verify the environment is reusable.
+- Human-in-the-loop workflows.
+- Interrupt and resume.
+- Checkpointing and thread IDs.
+- Approval and rejection paths.
+- Local development with Python and VS Code.
 
+## Test
 
-## Daily practical: owner approval
+Try an approved request, a rejected request and an incomplete request. Confirm that rejected or incomplete requests do not create a confirmed assignment.
 
-Run `.\.venv\Scripts\python.exe Day-07\task.py` from the repository root.
-Try `Ravi, surplus meal, 3, 2026-12-01`. Sales calculates INR 1500. The graph
-pauses with an in-memory checkpoint and resumes the same thread after the owner
-answers. Only an explicit yes writes the order to `data/orders.csv`. Try no,
-then a malformed order, and check that neither adds a row. Enter quit to exit.
-This fixed-format classroom exercise runs offline.
+## Safety
+
+Approval must come from an authorised person. Food condition and recipient suitability must be checked by a responsible human; the AI must not certify food as safe.
