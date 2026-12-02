@@ -164,16 +164,16 @@ RAG should use approved FAQs, operating procedures and trusted food-handling gui
 ## Repository structure
 ```text
 .
-├── Day-01/                 # LLM basics and first assistant
-├── Day-02/                 # Prompting, JSON and Python foundations
-├── Day-03/                 # Basic agent and evaluation
-├── Day-04/                 # Tools, Pydantic and Google Sheets
-├── Day-05/                 # Conversation memory and RAG
-├── Day-06/                 # LangGraph workflows and routing
-├── Day-07/                 # Human approval workflow
-├── Day-08/                 # Supervisor and specialist agents
-├── Day-09/                 # Telegram, Sheets and Gmail helpers
-├── docs/                   # Product, business, architecture and roadmap
+├── Day-01/
+├── Day-02/
+├── Day-03/
+├── Day-04/
+├── Day-05/
+├── Day-06/
+├── Day-07/
+├── Day-08/
+├── Day-09/
+├── docs/
 └── requirements.txt
 ```
 
