@@ -1,74 +1,43 @@
-import csv, os
+"""SharePlate shared configuration, approved reference facts and tools."""
+import csv
+import os
+from pathlib import Path
 from dotenv import load_dotenv
 from langchain_groq import ChatGroq
-
-load_dotenv()                                   # reads GROQ_API_KEY from .env
-llm = ChatGroq(model="openai/gpt-oss-120b", temperature=0.2, max_retries=3)
-
-FOOD_CATEGORIES = {"surplus meal": 500, "packed meal": 650, "grocery pack": 80}
-
-def save_order(order: dict, path: str = "data/orders.csv") -> None:
-    """Append one approved order to the orders file."""
-    os.makedirs("data", exist_ok=True)
-    is_new = not os.path.exists(path)
-    with open(path, "a", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=["name", "item", "qty", "date", "eggless", "total"])
-        if is_new:
-            writer.writeheader()
-        writer.writerow(order)
-
-
-import chromadb
 from langchain.tools import tool
 
-##HOURS = {...}     # copy from Day 4
-HOURS = {"monday": "9 am to 8 pm", "tuesday": "9 am to 8 pm", "wednesday": "9 am to 8 pm",
-         "thursday": "9 am to 8 pm", "friday": "9 am to 8 pm", "saturday": "9 am to 8 pm",
-         "sunday": "10 am to 6 pm"}
-###FAQS = {...}      # copy the 12 facts from Day 5
+load_dotenv()
+api_key = os.getenv("GROQ_API_KEY")
+if not api_key:
+    raise EnvironmentError("Set GROQ_API_KEY in the environment or .env file.")
+llm = ChatGroq(model=os.getenv("GROQ_MODEL", "openai/gpt-oss-20b"), temperature=0.2, max_retries=3)
+
+DATA_DIR = Path("data")
+DONATIONS_FILE = DATA_DIR / "donations.csv"
+FOOD_TYPES = {"prepared meals", "packed food", "groceries", "bakery items"}
 FAQS = {
-    "delivery":     "We deliver within 5 km of the SharePlate. Delivery is Rs 50, free for orders above Rs 1,000.",
-    "payment":      "We accept UPI and cash. Orders above Rs 1,000 need a 50% advance by UPI.",
-    "cancellation": "Cancellation is free up to 12 hours before pickup. After that, the advance is not refunded.",
-    "photo_cake":   "Photo cakes and custom designs need 48 hours' notice.",
-    "notice":       "Regular orders need 24 hours' notice.",
-    "eggless":      "All our cakes have eggless versions at the same price.",
-    "allergens":    "Plum cake contains nuts and dried fruit. Cupcakes and packed meal are nut-free.",
-    "storage":      "Keep cakes in the fridge and eat them within 3 days.",
-    "message":      "A message on the cake is free, up to 20 letters.",
-    "candles":      "Candles are free with every cake.",
-    "discounts":    "Bulk-order discounts need the owner's approval.",
-    "pickup":       "Pickup is during opening hours: Monday to Saturday 9 am to 8 pm, Sunday 10 am to 6 pm.",
+    "registration": "A donation request should include food type, quantity, preparation time, pickup location and available-until time.",
+    "approval": "An authorised SharePlate administrator reviews donation details before a record is confirmed.",
+    "food_safety": "SharePlate AI does not certify food as safe. A trained and authorised person must assess condition, handling and suitability.",
+    "recipient_matching": "Potential recipients are identified only from authorised, current NGO or volunteer records.",
+    "privacy": "Collect only the personal information required to coordinate the donation and restrict access to authorised staff.",
 }
 
-client = chromadb.PersistentClient(path="data/chroma")        # saved on disk this time
-faq = client.get_or_create_collection(name="sweet_crumbs_faq")
-faq.upsert(ids=list(FAQS.keys()), documents=list(FAQS.values()))
-
-# copy get_price, is_open and search_faq (with @tool) from Day 4–5
-@tool
-def get_price(item: str, qty: int = 1) -> str:
-    """Get the total price in rupees for a quantity of one food categories item.
-
-    Args:
-        item: Menu item, e.g. "surplus meal", "packed meal" or "grocery pack"
-        qty: How many the donor wants
-    """
-    price = FOOD_CATEGORIES.get(item.lower().strip())
-    if price is None:
-        return f"'{item}' is not on the food categories. We have: {', '.join(FOOD_CATEGORIES)}."
-    return f"{qty} x {item} = Rs {price * qty}"
+def save_donation(donation: dict, path: Path = DONATIONS_FILE) -> None:
+    """Append an approved donation to a local CSV file."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fields = ["donor_name", "food_type", "quantity", "unit", "location", "available_until"]
+    new_file = not path.exists() or path.stat().st_size == 0
+    with path.open("a", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fields)
+        if new_file:
+            writer.writeheader()
+        writer.writerow({key: donation[key] for key in fields})
 
 @tool
-def is_open(day: str) -> str:
-    """Check the SharePlate's opening hours for a day of the week, e.g. "sunday"."""
-    hours = HOURS.get(day.lower().strip())
-    return f"Open {hours} on {day}." if hours else f"'{day}' is not a day of the week."
-
-@tool
-def search_faq(question: str) -> str:
-    """Search SharePlate' policies and FAQs: delivery, payment, cancellation,
-    photo cakes, allergens, storage, candles and messages on cakes.
-    Use for any question about rules or policies, not for prices or opening hours."""
-    results = faq.query(query_texts=[question], n_results=3)
-    return "\n".join(results["documents"][0])
+def search_shareplate_faq(question: str) -> str:
+    """Search the approved SharePlate FAQ facts for a policy or process question."""
+    q = question.lower()
+    matches = [f"{key}: {value}" for key, value in FAQS.items()
+               if any(term in q for term in key.replace("_", " ").split())]
+    return "\n".join(matches) if matches else "No matching approved FAQ fact. Please ask an administrator."
