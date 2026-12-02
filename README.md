@@ -1,55 +1,55 @@
-# AutoMate AI 🚗
+# SharePlate 🚗
 
-**The AI Sales & Operations Co-Pilot for Independent Used-Car Dealerships**
+**The AI donation intake & Operations Co-Pilot for Independent food donors and recipient organisations**
 
-AutoMate AI is an early-stage product concept for helping small automotive dealerships organise customer enquiries, match buyer requirements to their own inventory, prepare staff-approved replies, and manage follow-ups.
+SharePlate is an early-stage product concept for helping small food donation donor organisations organise customer enquiries, match donor requirements to their own donation records, prepare staff-approved replies, and manage follow-ups.
 
 This repository is also the Drive Ready OPC 2026 daily learning submission. Each day contains the required `task.py` and `README.md`; Colab notebooks are retained as optional interactive companions.
 
 ## The problem we want to solve
 
-Independent used-car dealerships may manage enquiries, vehicle stock, and customer follow-ups across spreadsheets, calls, messaging apps, and manual notes. AutoMate AI aims to bring these repeated workflows into one assistant while keeping dealership staff in control.
+Independent food donors and recipient organisations may manage enquiries, food donation available donation records, and customer follow-ups across spreadsheets, calls, messaging apps, and manual notes. SharePlate aims to bring these repeated workflows into one assistant while keeping donation platform staff in control.
 
-This is a product hypothesis, not a claim that every dealership has the same problem. We will validate it through dealer interviews and a small pilot.
+This is a product hypothesis, not a claim that every donation platform has the same problem. We will validate it through dealer interviews and a small pilot.
 
 ## Initial target customer
 
-Independent used-car dealerships and small pre-owned vehicle businesses in India.
+Independent food donors and recipient organisations and small pre-owned food donation businesses in India.
 
 ## Initial MVP
 
 The first end-to-end workflow is:
 
-**Customer enquiry → qualification → inventory match → staff-approved reply → lead record → follow-up reminder.**
+**Customer enquiry → qualification → donation records match → staff-approved reply → lead record → follow-up reminder.**
 
 Planned MVP capabilities:
-- Extract buyer requirements such as budget, preferred vehicle type, fuel, transmission, location, and purchase timeline.
+- Extract donor requirements such as budget, preferred food donation type, fuel, transmission, location, and purchase timeline.
 - Ask clarifying questions when important information is missing.
-- Search a dealership's approved inventory sheet or database.
-- Show vehicle matches with source record and last-updated time.
+- Search a donation platform's approved donation records sheet or database.
+- Show food donation matches with source record and last-updated time.
 - Draft customer replies for staff approval.
 - Log leads and next follow-up dates.
-- Summarise pending enquiries for dealership staff.
+- Summarise pending enquiries for donation platform staff.
 
-## What AutoMate AI does not do yet
+## What SharePlate does not do yet
 
-The current Day 1–3 notebooks are learning prototypes. They are not connected to a live dealership, stock feed, WhatsApp, Telegram, or Google Sheets tool. They cannot verify real availability, prices, ownership, accident history, vehicle condition, or legal status. They do not book, reserve, negotiate, or sell vehicles.
+The current Day 1–3 notebooks are learning prototypes. They are not connected to a live donation platform, available donation records feed, WhatsApp, Telegram, or Google Sheets tool. They cannot verify real availability, prices, ownership, accident history, food donation condition, or legal status. They do not book, reserve, negotiate, or sell food donations.
 
-Never treat a model-generated answer as verified inventory data. A future connected version must rely on authorised, current records and show their freshness. Customer-facing messages and consequential changes should require staff approval in the initial MVP.
+Never treat a model-generated answer as verified donation records data. A future connected version must rely on authorised, current records and show their freshness. Customer-facing messages and consequential changes should require staff approval in the initial MVP.
 
 ## Daily learning and implementation
 
 ### Day 1 — LLM chatbot foundation
 
 Required source: `Day-01/task.py`  
-Optional Colab notebook: `Day-01/AutoMate_AI_Day_01.ipynb`
+Optional Colab notebook: `Day-01/SharePlate_AI_Day_01.ipynb`
 
 Practice LangChain model calls, system instructions, secure API-key use, and conversational memory.
 
 ### Day 2 — Prompt engineering and Python foundations
 
 Required source: `Day-02/task.py`  
-Optional Colab notebook: `Day-02/AutoMate_AI_Day_02.ipynb`
+Optional Colab notebook: `Day-02/SharePlate_AI_Day_02.ipynb`
 
 Practice role/facts/rules/format, few-shot prompting, JSON, dictionaries, type hints, decorators, memory, and error handling.
 
@@ -57,23 +57,23 @@ Practice role/facts/rules/format, few-shot prompting, JSON, dictionaries, type h
 
 Required source: `Day-03/task.py`  
 Test data: `Day-03/test.csv`  
-Optional Colab notebook: `Day-03/AutoMate_AI_Day_03.ipynb`
+Optional Colab notebook: `Day-03/SharePlate_AI_Day_03.ipynb`
 
-Create the first basic agent, understand brain/instructions/tools/memory and the ReAct loop, and test ten dealership-assistant scenarios. This first agent has no external tools yet.
+Create the first basic agent, understand brain/instructions/tools/memory and the ReAct loop, and test ten donation platform-assistant scenarios. This first agent has no external tools yet.
 
-### Day 4 — Dealership agent with tools and Google Sheets
+### Day 4 — donation platform agent with tools and Google Sheets
 
 Required source: `Day-04/task.py`  
 Test prompts: `Day-04/test.csv`  
 Implementation guide: `Day-04/README.md`
 
-- Connect a LangChain agent to a dealership-owned Google Sheets workbook.
-- Search available vehicle inventory using `search_inventory`.
-- Calculate estimated vehicle-loan EMI with deterministic Python using `calculate_vehicle_emi`.
+- Connect a LangChain agent to a donation platform-owned Google Sheets workbook.
+- Search available food donation donation records using `search_donation records`.
+- Calculate estimated food donation-loan EMI with deterministic Python using `calculate_food donation_emi`.
 - Validate customer enquiries with Pydantic and save consented leads using `save_qualified_lead`.
 - Handle API rate limits and connection failures.
 
-**Day 4 scope:** Google Sheets inventory lookup and lead logging are included. Customer messaging, vehicle booking, payment, live market data, and vehicle-condition verification are not connected.
+**Day 4 scope:** Google Sheets donation records lookup and lead logging are included. Customer messaging, food donation booking, payment, live market data, and food donation-condition verification are not connected.
 
 ## Product documentation
 
@@ -89,16 +89,16 @@ Implementation guide: `Day-04/README.md`
 ├── Day-01/
 │   ├── task.py
 │   ├── README.md
-│   └── AutoMate_AI_Day_01.ipynb
+│   └── SharePlate_AI_Day_01.ipynb
 ├── Day-02/
 │   ├── task.py
 │   ├── README.md
-│   └── AutoMate_AI_Day_02.ipynb
+│   └── SharePlate_AI_Day_02.ipynb
 ├── Day-03/
 │   ├── task.py
 │   ├── README.md
 │   ├── test.csv
-│   └── AutoMate_AI_Day_03.ipynb
+│   └── SharePlate_AI_Day_03.ipynb
 ├── docs/
 │   ├── PRODUCT_VISION.md
 │   ├── BUSINESS_MODEL.md
@@ -117,9 +117,9 @@ Install the packages listed in `requirements.txt` and any day-specific dependenc
 
 ## Product principles
 
-1. **Truth over fluency:** never invent vehicle stock, prices, mileage, or condition.
+1. **Truth over fluency:** never invent food donation available donation records, prices, mileage, or condition.
 2. **Human approval:** staff approve customer-facing messages and consequential changes.
-3. **Traceability:** show the source record and freshness of inventory information.
+3. **Traceability:** show the source record and freshness of donation records information.
 4. **Least privilege:** connect only to the systems and data required.
 5. **Privacy by design:** collect only necessary customer data and define access and retention.
 6. **Cost-aware AI:** use ordinary code for calculations, filtering, validation, and scheduled work; use LLMs for language understanding and drafting.
@@ -128,9 +128,9 @@ Install the packages listed in `requirements.txt` and any day-specific dependenc
 ## Current status
 
 **Stage:** Learning prototypes and product discovery.  
-**Live dealership integrations:** None yet.  
+**Live donation platform integrations:** None yet.  
 **Commercial launch:** Not started.
 
 ## Security
 
-Never commit API keys, `.env` files, access tokens, customer personal data, or dealership credentials. Use Colab Secrets or a proper secret manager.
+Never commit API keys, `.env` files, access tokens, customer personal data, or donation platform credentials. Use Colab Secrets or a proper secret manager.
