@@ -1,26 +1,36 @@
-import logging, uuid
+"""Interactive runner for the SharePlate supervisor team."""
+import logging
+from uuid import uuid4
 from langgraph.types import Command
 from langgraph.errors import GraphRecursionError
-
-logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s",
-                    handlers=[logging.FileHandler("team.log"), logging.StreamHandler()])
 from team import graph
 
-print("Type a donor message, or start with 'Owner:' for owner requests. 'quit' to stop.")
-while True:
-    msg = input("\n> ").strip()
-    if msg.lower() == "quit":
-        break
-    config = {"configurable": {"thread_id": str(uuid.uuid4())}, "recursion_limit": 15}
-    try:
-        result = graph.invoke({"message": msg, "done": []}, config)
-        if "__interrupt__" in result:
-            o = result["__interrupt__"][0].value["order"]
-            print(f"OWNER, approve? {o['name']} · {o['qty']} x {o['item']} · {o['date']} · Rs {o['total']}")
-            result = graph.invoke(Command(resume=input("yes / no: ")), config)
-        print("Bot:", result["reply"])
-    except GraphRecursionError:
-        print("Bot: Sorry, that took longer than expected. The owner will reply personally.")
-    except Exception as e:
-        logging.getLogger("team").exception("error")
-        print("Bot: Sorry, something went wrong. Please try again.")
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s",
+                    handlers=[logging.FileHandler("shareplate_team.log"), logging.StreamHandler()])
+
+def main() -> None:
+    print("SharePlate AI team. Type 'quit' to stop.")
+    thread_id = str(uuid4())
+    config = {"configurable": {"thread_id": thread_id}, "recursion_limit": 15}
+    while True:
+        message = input("\nYou: ").strip()
+        if message.lower() in {"quit", "exit"}:
+            break
+        if not message:
+            continue
+        try:
+            result = graph.invoke({"message": message, "done": []}, config)
+            while "__interrupt__" in result:
+                request = result["__interrupt__"][0].value
+                print("ADMIN REVIEW:", request)
+                decision = input("Authorised admin decision (yes/no): ").strip().lower()
+                result = graph.invoke(Command(resume=decision), config)
+            print("SharePlate:", result.get("reply", "Workflow completed."))
+        except GraphRecursionError:
+            print("Workflow stopped safely because the step limit was reached.")
+        except Exception as error:
+            logging.exception("SharePlate workflow failed")
+            print(f"Request failed: {type(error).__name__}. Check configuration and try again.")
+
+if __name__ == "__main__":
+    main()
