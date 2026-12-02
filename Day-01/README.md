@@ -1,49 +1,38 @@
-# Day 1 — SharePlate 🚗
+# Day 1 — LLM Basics and First API Call
 
-**Your Journey. Your Intelligent Co-Pilot.**
+## Objective
 
-Day 1 is the foundational chatbot exercise for SharePlate. It uses LangChain to connect a structured food donation-advisor prompt to a Groq-hosted language model and practices secure API-key handling and conversation history. This is a learning exercise, not the final donation platform product. The product direction is an AI donation intake and operations co-pilot for independent food donors and recipient organisations.
+Create a simple SharePlate assistant that can understand basic food-donation questions and respond using a language model.
 
-## What it can help with
+## Concepts
 
-- food donation guidance based on a user's budget and needs.
-- High-level comparisons between food donation models.
-- Explanations of petrol, diesel, CNG, hybrid, and electric food donations.
-- First-time donor checklists.
-- Basic maintenance and safety-feature explanations.
-- Used-food inspection questions.
+- What a large language model does.
+- Tokens, temperature and context window.
+- System and user messages.
+- Model limitations and hallucinations.
+- Calling an LLM through an API.
+- Secure API-key handling.
+- Basic conversation history.
 
-## Stack
+## SharePlate scenario
 
-- Python
-- LangChain and LangChain Core
-- LangChain-Groq (`ChatGroq`)
-- Groq API — `openai/gpt-oss-120b`
-- Google Colab Secrets
+The assistant explains how a donor can submit a surplus-food donation request. It can ask for details such as food category, quantity, preparation time, pickup location and available-until time. It must not claim that an NGO is available or that food is safe without verified information.
 
-## Run it
+## Run
 
-1. Open `SharePlate_AI_Day_01.ipynb` in Google Colab.
-2. Install the notebook dependencies using the first code cell.
-3. Add a Colab Secret named `GROQ_API_KEY`, paste your Groq API key as its value, and enable notebook access.
-4. Run all cells in order.
-5. Use the interactive chat cell to ask food donation questions.
+1. Open the Day 1 notebook in Google Colab.
+2. Install the required packages.
+3. Add `GROQ_API_KEY` to Colab Secrets and enable notebook access.
+4. Run the cells in order.
+5. Try the sample donation questions and observe the response and token usage.
 
-Create a key at <https://console.groq.com/keys> and check the current model catalogue at <https://console.groq.com/docs/models>.
+## Example questions
 
-## Important limitations
+- How can a restaurant register surplus food?
+- What details are needed to create a donation request?
+- Can you confirm that the food is safe to distribute?
+- How can an NGO express interest in a donation?
 
-This is a learning prototype. It does not query a verified or live database of food prices, variants, availability, mileage, crash-test scores, recalls, or specifications. Verify model-specific details against current manufacturer documents or trusted sources. It is not a substitute for a qualified mechanic or financial advice.
+## Limitations
 
-## Example prompts
-
-- `I have a budget of ₹10 lakh. Suggest a practical family food.`
-- `Compare Tata Nexon and Hyundai Creta. What should I verify before deciding?`
-- `Should I consider an electric food or a petrol food for city use?`
-- `I am buying my first used food. Give me an inspection checklist.`
-- `Explain ABS, airbags, and ADAS in simple English.`
-
-
-## OPC submission file
-
-The required Python source file for this task is `task.py`. The Colab notebook is retained as an optional interactive version. Run this task in Google Colab after installing `langchain` and `langchain-groq`, and add `GROQ_API_KEY` in Colab Secrets. The script uses the Colab `userdata` API.
+This is a basic LLM assistant. It does not connect to live donor or NGO records, and it cannot verify food condition or collection availability.
