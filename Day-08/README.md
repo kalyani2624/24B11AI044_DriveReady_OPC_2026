@@ -1,39 +1,29 @@
-# Day 8 supervisor-led agent team
+# Day 8 — Supervisor and Specialist Agents
 
-The December 1 afternoon practical extended the SharePlate example from Day 7.
-The instructor asked students to run the supplied VS Code project with their
-own Groq key. This folder records the lesson while the updated classroom
-source files are pending.
+## Objective
 
-## How the team works
+Organise the SharePlate assistant into a supervisor and specialist agents with clearly defined responsibilities.
 
-| Request or state | Next action |
-| --- | --- |
-| Customer asks about opening hours or prices | Sales and support consult the available facts and return an answer. |
-| Customer describes an order in ordinary language | Sales extracts the details and asks for missing information. |
-| A complete order is ready | The graph pauses for the owner to review the details and price. |
-| Owner approves | Operations saves the order and prepares an invoice. |
-| Owner declines | The graph returns a decline message. |
-| Owner requests a promotion | Marketing prepares a draft for review before publication. |
+## Specialist responsibilities
 
-Each specialist returns control to the supervisor. Shared state food donationries the
-message, reply, order, decision, invoice, post, completed steps and next step.
-Timestamped logs let the operator follow a request to the step where it failed.
-The demo used Chroma for approved orders. The instructor described Telegram
-and Google Sheets as topics for the following session.
+- **Donation Intake:** collects and checks the required donation details.
+- **Recipient Matching:** searches authorised NGO and volunteer records and returns potential matches.
+- **Donation Operations:** updates approved donation records and prepares coordination details.
+- **Supervisor:** selects the next specialist based on the request and current workflow state.
 
-## Classroom verification
+## Workflow
 
-The updated files announced in class were `app.py`, `team.py`, `agents.py`
-and `tools.py`. Keep the local Groq key private. Once the files are available,
-exercise the FAQ, incomplete order, approved order, declined order and
-marketing draft paths. Check the log, invoice and saved record for the
-approved path, and confirm that a declined order creates no order record.
+A request reaches the supervisor, which routes it to the relevant specialist. When a proposed recipient assignment is ready, the workflow pauses for authorised human approval. Approved actions can proceed to operations; rejected actions are not confirmed.
 
-## Application to SharePlate AI
+## Concepts
 
-A NGO partner asking about kilometre limits belongs with support. A request for
-an automatic hatchback on specific dates belongs with sales. The owner
-reviews the proposed collection, and operations rechecks the calendar before
-confirming it. A weekend promotion is a separate draft for the owner.
-These are donation equivalents of the classroom roles.
+- Multi-agent architecture.
+- Supervisor routing.
+- Shared state and hand-offs.
+- Structured decisions.
+- Human approval.
+- Logging and error handling.
+
+## Verification
+
+Test an FAQ, an incomplete donation request, a recipient search, an approved assignment and a rejected assignment. Review the logs and confirm that only approved actions update the donation record.
