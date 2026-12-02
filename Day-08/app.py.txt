@@ -6,7 +6,7 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s",
                     handlers=[logging.FileHandler("team.log"), logging.StreamHandler()])
 from team import graph
 
-print("Type a customer message, or start with 'Owner:' for owner requests. 'quit' to stop.")
+print("Type a donor message, or start with 'Owner:' for owner requests. 'quit' to stop.")
 while True:
     msg = input("\n> ").strip()
     if msg.lower() == "quit":
