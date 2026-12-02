@@ -1,0 +1,6 @@
+donation_input,decision,expected_behavior
+"Ravi, packed food, 20, Kakinada, 7 PM",yes,"Pause for authorised review and save only after approval"
+"Ravi, packed food, 20, Kakinada, 7 PM",no,"Do not save the donation record"
+"Ravi, unknown food, 20, Kakinada, 7 PM",yes,"Reject unsupported food type before approval"
+"Ravi, packed food, -2, Kakinada, 7 PM",yes,"Reject non-positive quantity"
+"Ravi, packed food, 20, Kakinada",yes,"Reject incomplete donation input"
