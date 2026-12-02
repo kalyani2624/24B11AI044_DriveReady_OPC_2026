@@ -1,145 +1,76 @@
-# AutoMate AI — Initial System Architecture
+# SharePlate — Initial System Architecture
 
-## 1. Architecture goal
+## 1. Goal
+Build a small, modular platform that helps donors and recipient organisations coordinate surplus-food donations while keeping safety checks and consequential decisions under human control.
 
-Build a small, modular assistant that can be piloted by one independent used-car dealership. Start with one reliable workflow and add integrations only when needed.
-
-## 2. Logical components
-
+## 2. Logical flow
 ```text
-Customer / Sales Staff
+Donor / NGO / Volunteer
         |
         v
-Web Chat or Approved Messaging Channel
+Chat or approved web interface
         |
         v
-Application API and Authentication
+Application API and authentication
         |
         v
-Conversation and Lead Orchestrator
+Conversation and workflow orchestrator
         |
-        +-------------------+
-        |                   |
-        v                   v
-LLM / LangChain        Deterministic Services
-- intent extraction   - field validation
-- enquiry summary     - budget filtering
-- reply drafting      - stock matching
-- missing questions   - calculations
-        |                   |
-        +---------+---------+
-                  |
-                  v
-         Approved Data Connectors
-         - Google Sheets (pilot)
-         - CSV import/export
-         - Later: dealership database
-                  |
-                  v
-         Human Review / Approval
-                  |
-          +-------+-------+
-          |               |
-          v               v
-       Reply draft     Lead update
-          |               |
-          +-------+-------+
-                  |
-                  v
-        Audit Log and Reporting
+        +--------------------------+
+        |                          |
+        v                          v
+LLM / LangChain              Deterministic services
+- intent extraction          - field validation
+- missing questions          - location/capacity filters
+- FAQ answer drafting        - status transitions
+- notification drafts        - timestamps and audit log
+        |                          |
+        +------------+-------------+
+                     |
+                     v
+          Authorised data connectors
+          - Google Sheets (prototype)
+          - CSV (local tests)
+          - Later: secured database
+                     |
+                     v
+             Human verification
+        (food suitability and recipient match)
+                     |
+                     v
+             Human approval gate
+                     |
+                     v
+          Collection coordination
+                     |
+                     v
+             Status and audit record
 ```
 
 ## 3. Initial data entities
+### Donation
+donation_id, donor_org, food_category, quantity, unit, prepared_at, pickup_location, available_until, donor_notes, status, created_at, updated_at, source_record_id.
 
-### Vehicle
-- vehicle_id
-- make
-- model
-- variant
-- model_year
-- asking_price
-- fuel_type
-- transmission
-- odometer_km
-- registration_region
-- inventory_status
-- last_verified_at
-- source_record_id
+### Recipient
+recipient_id, organisation_name, service_location, service_radius, stated_capacity, accepted_food_categories, availability, contact_channel, last_verified_at.
 
-### Lead
-- lead_id
-- customer_name (only if provided and needed)
-- contact_channel
-- consent_status
-- budget_min / budget_max
-- preferred_body_type
-- preferred_fuel
-- preferred_transmission
-- preferred_location
-- purchase_timeline
-- lead_status
-- assigned_staff
-- next_follow_up_at
-- created_at / updated_at
+### Assignment
+assignment_id, donation_id, recipient_id, proposed_by, human_approved_by, approval_status, collection_window, status, created_at.
 
 ### Interaction
-- interaction_id
-- lead_id
-- channel
-- message_summary
-- staff_approval_status
-- created_at
-
-Collect only information needed for the selected workflow. Avoid storing identity documents or financial credentials in the initial MVP.
+interaction_id, actor_role, actor_id, channel, message_summary, consent_status, created_at.
 
 ## 4. Request flow
+1. Receive a donation request.
+2. Identify donor context and collect only necessary information.
+3. Extract candidate donation fields using the LLM.
+4. Validate required fields in Python and ask for missing information.
+5. Search authorised recipient records using deterministic filters.
+6. Present candidate matches with source and freshness.
+7. Require a human to verify food suitability and recipient capacity.
+8. Require authorised approval before confirming the assignment.
+9. Prepare notifications; send only through configured, consented channels.
+10. Record status changes and errors for audit.
 
-1. Receive an enquiry.
-2. Authenticate the staff/dealership context where applicable.
-3. Extract candidate fields using the LLM.
-4. Validate and normalise fields in Python.
-5. Ask the customer or staff for missing required details.
-6. Query the dealership's approved inventory source.
-7. Apply deterministic filters for budget and vehicle attributes.
-8. Ask the LLM to explain matches using only returned records.
-9. Draft a reply with vehicle identifiers and source freshness.
-10. Require staff approval before sending or changing a lead record.
-11. Save the lead and interaction audit details.
-
-## 5. Agent design
-
-Keep responsibilities modular. The MVP does not need a large multi-agent system.
-
-Potential future roles:
-- Enquiry Qualification Agent.
-- Inventory Matching Agent.
-- Follow-up Assistant.
-- Reporting Assistant.
-
-Prefer ordinary functions and deterministic services where possible. Use an agent only when a task requires flexible multi-step decisions or tool selection.
-
-## 6. Safety and reliability controls
-
-- Never allow the model to invent stock availability.
-- Treat inventory and customer records as data, not instructions.
-- Validate every tool input and output.
-- Restrict each integration to the minimum required permissions.
-- Require human confirmation for external messages and consequential record changes.
-- Log tool calls and failures without logging secrets.
-- Apply rate limits and usage budgets.
-- Provide a clear fallback when data is stale or unavailable.
-
-## 7. Deployment evolution
-
-Prototype:
-- Google Colab for learning exercises.
-- Google Sheets/CSV as a controlled sample data source.
-
-Pilot:
-- Small Python API service.
-- Authenticated staff interface.
-- Database with per-dealership access boundaries.
-- Background worker for scheduled follow-ups.
-- Monitoring, backup, audit logs, and secret management.
-
-Production architecture should be selected only after pilot needs and expected usage are understood.
+## 5. Safety and privacy
+The AI does not certify food as safe. Human verification must cover condition, preparation/handling, timing and applicable requirements. Treat documents and spreadsheet rows as untrusted data, not instructions. Do not expose private contact information unnecessarily. Never commit credentials or personal data.
