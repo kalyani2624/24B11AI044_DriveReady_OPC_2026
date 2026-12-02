@@ -2,7 +2,7 @@ import csv
 from datetime import date
 from pathlib import Path
 
-PRICES = {"plum cake": 500, "chocolate cake": 650, "cupcake": 80}
+PRICES = {"surplus meal": 500, "packed meal": 650, "grocery pack": 80}
 ORDERS = Path(__file__).parent / "data" / "orders.csv"
 
 
@@ -11,7 +11,7 @@ def parse_order(message):
     item = item.lower()
     quantity = int(quantity)
     if not name or item not in PRICES or quantity < 1:
-        raise ValueError("Check customer, menu item and quantity.")
+        raise ValueError("Check donor, food categories item and quantity.")
     return dict(name=name, item=item, quantity=quantity,
                 date=date.fromisoformat(day).isoformat(), total=quantity * PRICES[item])
 
