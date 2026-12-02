@@ -1,66 +1,44 @@
 # SharePlate — Business Model
 
-## 1. Customer segment
+## 1. Stakeholders
+- Donors: restaurants, hotels, supermarkets, caterers and event organisers.
+- Recipient partners: NGOs, community organisations and volunteers.
+- Platform operators: SharePlate administrators and coordinators.
 
-Initial segment: independent food donors and recipient organisations and small pre-owned food donation businesses in India.
+## 2. Value proposition
+SharePlate aims to reduce the coordination effort involved in registering surplus food, finding suitable recipient organisations, confirming collection and tracking donation status. It provides structured information and a consistent approval process rather than replacing human judgement.
 
-Likely donor: donation platform owner or manager.  
-Daily users: donation coordinators and donation records coordinators.
+## 3. Possible operating models
+- Free pilot with a small group of donors and NGOs.
+- Sponsorship by local businesses or community organisations.
+- CSR-supported deployment for a defined region.
+- Grants or partnerships with food redistribution organisations.
+- Optional software subscription for larger partner networks, if validated by demand.
 
-## 2. Customer value
+No pricing or revenue is committed at this stage. The operating model should be selected after interviews with donors and recipient organisations.
 
-SharePlate aims to reduce manual effort in:
-- Capturing and qualifying customer enquiries.
-- Searching dealer available donation records for suitable food donations.
-- Preparing consistent customer replies.
-- Recording leads and follow-up dates.
-- Reviewing pending enquiries.
-
-The value proposition must be tested with donation platform interviews and a working pilot.
-
-## 3. Revenue model hypotheses
-
-Potential revenue streams:
-1. Monthly per-donation platform subscription.
-2. One-time onboarding and donation records-sheet setup.
-3. Higher-tier plans for multiple staff members, branches, or reporting.
-4. Paid custom integrations after the core product is reliable.
-
-No fixed pricing is committed at this stage. Pricing should be based on interviews, willingness-to-pay tests, support costs, provider/API expenses, and the value demonstrated in pilots.
-
-## 4. Go-to-market approach
-
-1. Interview 5–10 independent used-food dealers.
-2. Observe how enquiries and donation records are currently handled.
-3. Select one recurring, costly workflow.
-4. Build a small prototype around that workflow.
-5. Pilot with one donation platform using sample or explicitly authorised data.
-6. Measure time saved, lead completeness, follow-up completion, and data errors.
-7. Iterate before charging or expanding.
+## 4. Pilot approach
+1. Interview potential donors and NGOs.
+2. Map how surplus food is currently offered, accepted and collected.
+3. Agree on minimum donation and recipient data fields.
+4. Obtain permission to use sample or operational data.
+5. Test one local workflow with human coordination.
+6. Measure response time, record completeness, successful collections and failed matches.
+7. Improve the workflow before expansion.
 
 ## 5. Cost considerations
-
-Operating costs may include:
-- LLM API usage.
-- Hosting and database services.
-- Messaging-provider charges.
-- Data backup and monitoring.
-- Customer onboarding and support.
-- Security and compliance work.
-
-Use ordinary code for exact calculations, scheduled jobs, filtering, and validation. Reserve LLM calls for tasks that need language understanding or generation.
+Potential costs include LLM API usage, hosting, database/storage, messaging services, onboarding, support, monitoring and security. Use ordinary Python for validation, filtering and status updates; use LLM calls only where natural-language understanding or drafting is useful.
 
 ## 6. Risks and mitigations
 
 | Risk | Mitigation |
 |---|---|
-| Incorrect donation records answer | Read live approved records, show update time, fail closed when unclear |
-| Wrong food donation details | Do not infer specs; require source-backed records |
-| Unwanted customer messages | Human approval and consent-aware messaging |
-| API cost growth | Token limits, model routing, caching where safe, usage monitoring |
-| Staff resistance | Fit the existing workflow and keep the interface simple |
-| Sensitive data exposure | Minimise collection, restrict access, retention and deletion process |
+| Incorrect recipient availability | Use current authorised records and require recipient confirmation. |
+| Unsafe food handling | Require qualified human assessment; AI never certifies food safety. |
+| Missed collection window | Capture clear time fields and send approved reminders. |
+| Privacy exposure | Minimise personal data and restrict access. |
+| Duplicate or failed notifications | Use unique event IDs, retries and audit logs. |
+| Low partner adoption | Co-design the process with donors and NGOs. |
 
-## 7. OPC readiness
-
-The product concept may be suitable for exploration as a one-person business, but company formation, name availability, trademark clearance, tax, contracts, privacy, and applicable legal obligations need separate professional verification before commercial launch.
+## 7. Current status
+SharePlate is a learning-stage project concept and prototype. A real service requires partner agreements, operational procedures, secure infrastructure and local legal/compliance review before launch.
