@@ -1,94 +1,60 @@
 # SharePlate — Development Roadmap
 
-This roadmap is a proposed product plan. It is separate from the mentor's daily curriculum and may be adjusted as the classes progress.
+This roadmap describes a proposed SharePlate product build. The daily learning folders are separate practical exercises.
 
-## Phase 0 — Learning foundation (Days 1–3)
+## Phase 1 — Core intake
+- Define the donation schema.
+- Build a conversational intake assistant.
+- Ask for missing fields.
+- Validate values with Python and Pydantic.
+- Test normal, incomplete and invalid requests.
 
-- [x] Day 1: basic LLM chatbot with LangChain and Groq.
-- [x] Day 2: prompting, JSON, manual memory, Python functions, decorators, and exception handling.
-- [x] Day 3: first basic LangChain agent and ten-case evaluation file.
-- [ ] Execute all notebooks and source files in Colab with working API credentials.
-- [ ] Review and record actual Day 3 test outcomes.
+**Deliverable:** validated donation-intake prototype.
 
-## Phase 1 — Discovery and workflow definition
+## Phase 2 — Records and recipient directory
+- Create sample donation and recipient datasets.
+- Connect a controlled Google Sheet or database.
+- Filter recipients by location, accepted food types, stated capacity and availability.
+- Show record freshness and source.
+- Return no match when reliable records are unavailable.
 
-- Interview 5–10 independent used-food dealers.
-- Map their enquiry, donation records, and follow-up workflows.
-- Identify the most painful repeated task.
-- Define required data fields and approval boundaries.
-- Obtain permission before using any real donation platform data.
+**Deliverable:** traceable candidate-recipient search.
 
-Deliverable: validated workflow and sample data schema.
+## Phase 3 — Knowledge and memory
+- Prepare approved FAQs and operating guidance.
+- Chunk documents, create embeddings and store them in ChromaDB.
+- Retrieve relevant evidence using RAG.
+- Keep conversation memory isolated by request/thread.
+- Test unknown questions and source references.
 
-## Phase 2 — donation records and lead foundation
+**Deliverable:** SharePlate knowledge assistant.
 
-- Create a controlled food donation donation records template.
-- Import CSV data and connect a Google Sheet.
-- Validate records and stale timestamps.
-- Create a lead schema and basic lead logging.
-- Implement deterministic food donation filtering.
+## Phase 4 — Workflow and human approval
+- Route intake, recipient search and FAQ requests.
+- Model workflow state using LangGraph.
+- Add pause/resume approval for consequential actions.
+- Save records only after approval.
+- Log decisions and failures.
 
-Deliverable: reliable donation records lookup and lead storage without autonomous customer messaging.
+**Deliverable:** controlled donation workflow.
 
-## Phase 3 — Enquiry qualification assistant
+## Phase 5 — Messaging integrations
+- Configure Telegram for an approved test bot.
+- Connect Google Sheets or a database.
+- Configure Gmail OAuth for administrator notifications.
+- Add consent, retries, duplicate prevention and delivery logging.
+- Keep external sends behind review during the pilot.
 
-- Extract budget, body style, fuel, transmission, location, and purchase timeline.
-- Ask for missing information.
-- Summarise enquiries for donation intake staff.
-- Match enquiries against actual donation records.
-- Show source records and data freshness.
-- Require staff approval of replies.
+**Deliverable:** tested integration prototype.
 
-Deliverable: end-to-end enquiry qualification workflow.
+## Phase 6 — Pilot readiness
+- Add authentication and role-based access.
+- Use a persistent database and backups.
+- Add monitoring, audit logs and retention controls.
+- Test stale data, unavailable services, invalid inputs and interrupted workflows.
+- Pilot with a small set of consenting donors and recipient partners.
 
-## Phase 4 — Messaging and follow-up
-
-- Start with one approved channel (Telegram for a low-cost prototype).
-- Add consent-aware customer communication.
-- Draft follow-up messages.
-- Track next follow-up dates and outcomes.
-- Add retries, rate limits, and audit logs.
-
-WhatsApp integration should be added only after reviewing provider access, templates, consent, and cost.
-
-Deliverable: controlled follow-up workflow.
-
-## Phase 5 — Knowledge and retrieval
-
-- Add donation platform policies, FAQs, and food donation documentation.
-- Use RAG only where source documents add value.
-- Return references to retrieved records/documents.
-- Test retrieval accuracy and unsupported-answer behaviour.
-
-Deliverable: donation platform knowledge assistant.
-
-## Phase 6 — Pilot dashboard and reporting
-
-- Lead pipeline view.
-- donation records status view.
-- Pending follow-ups.
-- Daily and weekly summaries.
-- Staff roles and permissions.
-- Usage and cost monitoring.
-
-Deliverable: pilot-ready dashboard.
-
-## Phase 7 — Multi-agent expansion
-
-Only after the single-agent workflow is stable:
-- Separate enquiry, donation records, follow-up, and reporting responsibilities.
-- Define explicit input/output contracts.
-- Add handoff limits, timeouts, and failure handling.
-- Compare multi-agent value against a simpler single-agent workflow.
-
-Deliverable: modular multi-agent system where complexity is justified.
+**Deliverable:** limited, supervised pilot.
 
 ## Release gates
-
-Do not progress to a real customer pilot until:
-- donation records answers are grounded in current source records.
-- No unsupported available donation records or price promises are made.
-- Staff approval is enforced for external messages.
-- Access controls and secret management are in place.
-- Test cases cover normal, missing, stale, and conflicting data.
-- A manual fallback exists when an integration fails.
+Do not use the system for real distribution until recipient records are authorised and current, food safety checks are performed by responsible people, approval gates work, personal data is protected, and end-to-end tests and manual fallbacks are in place.
