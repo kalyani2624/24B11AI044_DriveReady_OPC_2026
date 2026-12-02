@@ -1,66 +1,75 @@
-import json, logging
+"""SharePlate supervisor and specialist-agent workflow."""
 from typing import Literal
 from typing_extensions import TypedDict
 from pydantic import BaseModel, Field
 from langgraph.graph import StateGraph, START, END
 from langgraph.checkpoint.memory import InMemorySaver
 from tools import llm
-from agents import sales, marketing, owner_approval, operations, decline
-
-log = logging.getLogger("team")
+from agents import intake, recipient_matching, faq_worker, marketing, owner_approval, operations, decline
 
 class TeamState(TypedDict, total=False):
     message: str
     reply: str
-    order: dict
+    donation: dict
     approved: bool
-    invoice: str
     post: str
-    done: list
+    done: list[str]
     next: str
 
 class Decision(BaseModel):
-    next: Literal["marketing", "sales", "operations", "FINISH"]
-    reason: str = Field(description="One short reason")
+    next: Literal["intake", "recipient_matching", "faq", "marketing", "FINISH"]
+    reason: str = Field(description="Brief reason for the selected worker")
 
-SUPERVISOR_PROMPT = """You manage the SharePlate team. Choose who works next.
-- marketing: the OWNER asks for a post, offer or promotion text (messages starting "Owner:").
-- sales: a CUSTOMER asks a question or wants to order.
-- operations: a complete order exists (has_order is true) and hasn't been processed.
-- FINISH: the request has been fully handled.
-Each worker acts at most once per request."""
+SUPERVISOR_PROMPT = """You supervise SharePlate specialist workers.
+Choose intake for a donor submitting or updating donation details.
+Choose recipient_matching for a request to find potential NGOs or volunteers.
+Choose faq for questions about SharePlate procedures and approved guidance.
+Choose marketing for an admin request to draft a general awareness post.
+Choose FINISH only when the request is already handled.
+Do not route to operations directly. Complete donation records must go through admin approval."""
 
 decider = llm.with_structured_output(Decision)
 
 def supervisor(state: TeamState) -> dict:
+    """Choose the next specialist and enforce approval before saving a donation."""
     done = state.get("done", [])
-    if "approved" in state:                          nxt, why = "FINISH", "order handled"
-    elif "marketing" in done:                        nxt, why = "FINISH", "post drafted"
-    elif "sales" in done and not state.get("order"): nxt, why = "FINISH", "donor answered"
+    if "approved" in state:
+        next_worker = "FINISH"
+    elif "intake" in done and state.get("donation"):
+        next_worker = "owner_approval"
+    elif any(worker in done for worker in ["intake", "recipient_matching", "faq", "marketing"]):
+        next_worker = "FINISH"
     else:
-        summary = {"message": state["message"], "done": done, "has_order": "order" in state}
-        d = decider.invoke([("system", SUPERVISOR_PROMPT), ("human", json.dumps(summary))])
-        nxt, why = d.next, d.reason
-    log.info("supervisor -> %s (%s)", nxt, why)
-    return {"next": nxt}
+        decision = decider.invoke([
+            ("system", SUPERVISOR_PROMPT),
+            ("human", state.get("message", "")),
+        ])
+        next_worker = decision.next
+    return {"next": next_worker}
 
 def route(state: TeamState) -> str:
     return state["next"]
 
 def after_approval(state: TeamState) -> str:
-    return "operations" if state["approved"] else "decline"
+    return "operations" if state.get("approved") else "decline"
 
 builder = StateGraph(TeamState)
-for name, fn in [("supervisor", supervisor), ("sales", sales), ("marketing", marketing),
-                 ("owner_approval", owner_approval), ("operations", operations), ("decline", decline)]:
+for name, fn in [
+    ("supervisor", supervisor), ("intake", intake),
+    ("recipient_matching", recipient_matching), ("faq", faq),
+    ("marketing", marketing), ("owner_approval", owner_approval),
+    ("operations", operations), ("decline", decline),
+]:
     builder.add_node(name, fn)
 builder.add_edge(START, "supervisor")
 builder.add_conditional_edges("supervisor", route, {
-    "sales": "sales", "marketing": "marketing",
-    "operations": "owner_approval",               # operations ALWAYS goes through the owner
-    "FINISH": END})
-builder.add_conditional_edges("owner_approval", after_approval,
-                              {"operations": "operations", "decline": "decline"})
-for name in ["sales", "marketing", "operations", "decline"]:
-    builder.add_edge(name, "supervisor")         # everyone reports back
+    "intake": "intake", "recipient_matching": "recipient_matching",
+    "faq": "faq", "marketing": "marketing", "owner_approval": "owner_approval",
+    "FINISH": END,
+})
+builder.add_conditional_edges("owner_approval", after_approval, {
+    "operations": "operations", "decline": "decline",
+})
+for worker in ["intake", "recipient_matching", "faq", "marketing", "operations", "decline"]:
+    builder.add_edge(worker, "supervisor")
 graph = builder.compile(checkpointer=InMemorySaver())
