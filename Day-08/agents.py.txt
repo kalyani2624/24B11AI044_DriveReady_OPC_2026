@@ -1,66 +1,73 @@
-import logging
-from typing import Literal, Optional
+"""SharePlate specialist workers used by the supervisor graph."""
+from typing import Literal
 from pydantic import BaseModel, Field
 from langchain.agents import create_agent
 from langgraph.types import interrupt
-from tools import llm, FOOD_CATEGORIES, get_price, is_open, search_faq, save_order
+from tools import llm, save_donation, search_shareplate_faq, FOOD_TYPES
 
-log = logging.getLogger("team")
+class Donation(BaseModel):
+    donor_name: str = Field(min_length=1)
+    food_type: Literal["prepared meals", "packed food", "groceries", "bakery items"]
+    quantity: float = Field(gt=0)
+    unit: Literal["meals", "kg", "packs", "boxes"]
+    location: str = Field(min_length=2)
+    available_until: str = Field(min_length=2)
 
-class Order(BaseModel):
-    name: str = Field(description="Customer's first name")
-    item: Literal["surplus meal", "packed meal", "grocery pack"] = Field(description="Menu item")
-    qty: int = Field(description="How many", ge=1)
-    date: str = Field(description="Pickup date as the donor said it")
-    eggless: bool = Field(description="True if the donor asked for eggless")
+class DonationCheck(BaseModel):
+    complete: bool
+    donation: Donation | None = None
+    missing_fields: list[str] = []
 
-class OrderCheck(BaseModel):
-    complete: bool = Field(description="True only if name, item, quantity and pickup date are ALL given")
-    order: Optional[Order] = Field(default=None, description="Fill only when complete is true")
+INTAKE_PROMPT = """You are SharePlate's donation-intake specialist.
+Collect donor name, food type, quantity, unit, pickup location and available-until time.
+Ask for missing fields. Do not claim food is safe or that a recipient is available.
+When all fields are present, summarise them and say admin approval is required."""
+intake_agent = create_agent(model=llm, tools=[search_shareplate_faq], system_prompt=INTAKE_PROMPT)
+checker = llm.with_structured_output(DonationCheck)
 
-SALES_PROMPT = """You are Sales & Support for SharePlate.
-Use get_price, is_open and search_faq; never guess. If the donor wants to order,
-make sure you have name, item, quantity, pickup date and eggless; ask for anything missing.
-When an order is complete, tell them the total and that the owner will confirm it. Under 60 words."""
-
-sales_agent = create_agent(model=llm, tools=[get_price, is_open, search_faq], system_prompt=SALES_PROMPT)
-checker = llm.with_structured_output(OrderCheck)
-
-def sales(state: dict) -> dict:
-    result = sales_agent.invoke({"messages": [{"role": "user", "content": state["message"]}]})
-    update = {"reply": result["messages"][-1].content, "done": state.get("done", []) + ["sales"]}
-    check = checker.invoke(state["message"])
-    if check.complete and check.order:
-        o = check.order.model_dump()
-        o["total"] = FOOD_CATEGORIES[o["item"]] * o["qty"]
-        update["order"] = o
-    log.info("sales: order=%s", update.get("order"))
+def intake(state: dict) -> dict:
+    """Collect donation information and identify a complete structured request."""
+    response = intake_agent.invoke({"messages": [{"role": "user", "content": state["message"]}]})
+    reply = response["messages"][-1].content
+    check = checker.invoke("Extract only explicitly stated donation details from this message. "
+                           "Do not infer missing fields. Message: " + state["message"])
+    update = {"reply": str(reply), "done": state.get("done", []) + ["intake"]}
+    if check.complete and check.donation:
+        update["donation"] = check.donation.model_dump()
     return update
 
+def recipient_matching(state: dict) -> dict:
+    """Explain that candidate matching needs current authorised recipient data."""
+    return {
+        "reply": "Recipient matching requires a current authorised NGO/volunteer directory with location, accepted food types, capacity and availability. No live directory is connected in this prototype, so no match is confirmed.",
+        "done": state.get("done", []) + ["matching"],
+    }
+
+def faq_worker(state: dict) -> dict:
+    """Answer using the small approved FAQ fact set."""
+    result = search_shareplate_faq.invoke({"question": state["message"]})
+    return {"reply": str(result), "done": state.get("done", []) + ["faq"]}
+
 def marketing(state: dict) -> dict:
+    """Draft a short awareness post without claiming an unverified donation."""
     post = llm.invoke([
-        ("system", "You write short, warm Instagram posts for SharePlate. "
-                   "Under 40 words. Never invent prices or offers the owner didn't give."),
-        ("human", state["message"])]).content
-    log.info("marketing: draft post written")
-    return {"post": post, "reply": "Draft post for you to review:\n" + post,
+        ("system", "Write a short public-awareness post about reducing food waste and donating surplus food. Do not claim a specific donation, recipient, quantity or impact. Label it as a draft."),
+        ("human", state["message"]),
+    ]).content
+    return {"post": str(post), "reply": "Draft for review:\n" + str(post),
             "done": state.get("done", []) + ["marketing"]}
 
 def owner_approval(state: dict) -> dict:
-    decision = interrupt({"question": "Approve this order?", "order": state["order"]})
-    approved = str(decision).strip().lower() in ("yes", "y")
-    log.info("owner_approval: approved=%s", approved)
-    return {"approved": approved}
+    """Pause the workflow until an authorised administrator approves the record."""
+    decision = interrupt({"question": "Approve this donation record?", "donation": state["donation"]})
+    return {"approved": str(decision).strip().lower() in {"yes", "y", "true"}}
 
 def operations(state: dict) -> dict:
-    o = state["order"]
-    save_order(o)
-    invoice = (f"INVOICE · SharePlate\n{o['name']} · {o['qty']} x {o['item']}"
-               f"{' (eggless)' if o['eggless'] else ''} · pickup {o['date']}\nTotal: Rs {o['total']}")
-    log.info("operations: saved and invoiced Rs %s", o["total"])
-    return {"invoice": invoice, "reply": f"Confirmed, {o['name']}!\n{invoice}",
+    """Save the donation record after human approval."""
+    save_donation(state["donation"])
+    return {"reply": "Donation details were recorded after admin approval. Food condition and recipient suitability still require separate human verification.",
             "done": state.get("done", []) + ["operations"]}
 
 def decline(state: dict) -> dict:
-    log.info("decline: owner said no")
-    return {"reply": "Sorry, we can't confirm this order right now. The owner will contact you shortly."}
+    """Leave the donation unrecorded when approval is declined."""
+    return {"reply": "The administrator declined the record. It was not saved."}
