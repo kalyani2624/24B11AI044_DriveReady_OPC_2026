@@ -23,7 +23,7 @@ class Decision(BaseModel):
     next: Literal["marketing", "sales", "operations", "FINISH"]
     reason: str = Field(description="One short reason")
 
-SUPERVISOR_PROMPT = """You manage the Sweet Crumbs team. Choose who works next.
+SUPERVISOR_PROMPT = """You manage the SharePlate team. Choose who works next.
 - marketing: the OWNER asks for a post, offer or promotion text (messages starting "Owner:").
 - sales: a CUSTOMER asks a question or wants to order.
 - operations: a complete order exists (has_order is true) and hasn't been processed.
@@ -36,7 +36,7 @@ def supervisor(state: TeamState) -> dict:
     done = state.get("done", [])
     if "approved" in state:                          nxt, why = "FINISH", "order handled"
     elif "marketing" in done:                        nxt, why = "FINISH", "post drafted"
-    elif "sales" in done and not state.get("order"): nxt, why = "FINISH", "customer answered"
+    elif "sales" in done and not state.get("order"): nxt, why = "FINISH", "donor answered"
     else:
         summary = {"message": state["message"], "done": done, "has_order": "order" in state}
         d = decider.invoke([("system", SUPERVISOR_PROMPT), ("human", json.dumps(summary))])
