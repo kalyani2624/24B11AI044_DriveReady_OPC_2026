@@ -1,4 +1,4 @@
-# AutoMate AI — Development Roadmap
+# SharePlate — Development Roadmap
 
 This roadmap is a proposed product plan. It is separate from the mentor's daily curriculum and may be adjusted as the classes progress.
 
@@ -12,30 +12,30 @@ This roadmap is a proposed product plan. It is separate from the mentor's daily 
 
 ## Phase 1 — Discovery and workflow definition
 
-- Interview 5–10 independent used-car dealers.
-- Map their enquiry, inventory, and follow-up workflows.
+- Interview 5–10 independent used-food dealers.
+- Map their enquiry, donation records, and follow-up workflows.
 - Identify the most painful repeated task.
 - Define required data fields and approval boundaries.
-- Obtain permission before using any real dealership data.
+- Obtain permission before using any real donation platform data.
 
 Deliverable: validated workflow and sample data schema.
 
-## Phase 2 — Inventory and lead foundation
+## Phase 2 — donation records and lead foundation
 
-- Create a controlled vehicle inventory template.
+- Create a controlled food donation donation records template.
 - Import CSV data and connect a Google Sheet.
 - Validate records and stale timestamps.
 - Create a lead schema and basic lead logging.
-- Implement deterministic vehicle filtering.
+- Implement deterministic food donation filtering.
 
-Deliverable: reliable inventory lookup and lead storage without autonomous customer messaging.
+Deliverable: reliable donation records lookup and lead storage without autonomous customer messaging.
 
 ## Phase 3 — Enquiry qualification assistant
 
 - Extract budget, body style, fuel, transmission, location, and purchase timeline.
 - Ask for missing information.
-- Summarise enquiries for sales staff.
-- Match enquiries against actual inventory.
+- Summarise enquiries for donation intake staff.
+- Match enquiries against actual donation records.
 - Show source records and data freshness.
 - Require staff approval of replies.
 
@@ -55,17 +55,17 @@ Deliverable: controlled follow-up workflow.
 
 ## Phase 5 — Knowledge and retrieval
 
-- Add dealership policies, FAQs, and vehicle documentation.
+- Add donation platform policies, FAQs, and food donation documentation.
 - Use RAG only where source documents add value.
 - Return references to retrieved records/documents.
 - Test retrieval accuracy and unsupported-answer behaviour.
 
-Deliverable: dealership knowledge assistant.
+Deliverable: donation platform knowledge assistant.
 
 ## Phase 6 — Pilot dashboard and reporting
 
 - Lead pipeline view.
-- Inventory status view.
+- donation records status view.
 - Pending follow-ups.
 - Daily and weekly summaries.
 - Staff roles and permissions.
@@ -76,7 +76,7 @@ Deliverable: pilot-ready dashboard.
 ## Phase 7 — Multi-agent expansion
 
 Only after the single-agent workflow is stable:
-- Separate enquiry, inventory, follow-up, and reporting responsibilities.
+- Separate enquiry, donation records, follow-up, and reporting responsibilities.
 - Define explicit input/output contracts.
 - Add handoff limits, timeouts, and failure handling.
 - Compare multi-agent value against a simpler single-agent workflow.
@@ -86,8 +86,8 @@ Deliverable: modular multi-agent system where complexity is justified.
 ## Release gates
 
 Do not progress to a real customer pilot until:
-- Inventory answers are grounded in current source records.
-- No unsupported stock or price promises are made.
+- donation records answers are grounded in current source records.
+- No unsupported available donation records or price promises are made.
 - Staff approval is enforced for external messages.
 - Access controls and secret management are in place.
 - Test cases cover normal, missing, stale, and conflicting data.
