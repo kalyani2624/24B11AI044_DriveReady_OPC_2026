@@ -1,136 +1,50 @@
-# AutoMate AI 🚗
+# SharePlate 🍲
+**AI-Powered Food Redistribution Platform**  
+*Don't Waste Food. Share Hope.*
 
-**The AI Sales & Operations Co-Pilot for Independent Used-Car Dealerships**
+SharePlate connects restaurants, hotels, supermarkets, event organisers and caterers with NGOs and volunteers who can collect and distribute surplus food to people in need.
 
-AutoMate AI is an early-stage product concept for helping small automotive dealerships organise customer enquiries, match buyer requirements to their own inventory, prepare staff-approved replies, and manage follow-ups.
+This repository is also the Drive Ready OPC 2026 daily learning submission. Each day contains the trainer's learning task adapted to the SharePlate use case. The original learning sequence and concepts are retained.
 
-This repository is also the Drive Ready OPC 2026 daily learning submission. Each day contains the required `task.py` and `README.md`; Colab notebooks are retained as optional interactive companions.
-
-## The problem we want to solve
-
-Independent used-car dealerships may manage enquiries, vehicle stock, and customer follow-ups across spreadsheets, calls, messaging apps, and manual notes. AutoMate AI aims to bring these repeated workflows into one assistant while keeping dealership staff in control.
-
-This is a product hypothesis, not a claim that every dealership has the same problem. We will validate it through dealer interviews and a small pilot.
-
-## Initial target customer
-
-Independent used-car dealerships and small pre-owned vehicle businesses in India.
+## The problem
+Surplus food is often wasted while nearby communities need food. Donors and NGOs may coordinate through calls, messages and spreadsheets, making it difficult to share accurate food details, find a suitable recipient quickly and coordinate collection.
 
 ## Initial MVP
+**Donation request → detail collection → recipient matching → human approval → collection coordination → status record.**
 
-The first end-to-end workflow is:
+- Capture food type, quantity, preparation time, pickup location and available-until time.
+- Ask for missing information before processing a donation.
+- Find potential NGOs/volunteers using location, capacity and availability records.
+- Answer platform FAQs from approved documents using RAG.
+- Draft notifications and keep donation status records.
+- Require an authorised human to verify food suitability and approve consequential actions.
 
-**Customer enquiry → qualification → inventory match → staff-approved reply → lead record → follow-up reminder.**
+## What SharePlate does not do
+The learning prototypes do not certify food as safe, guarantee an NGO can collect it, or independently confirm donor claims. They do not replace food-safety checks or human judgement. Do not invent donor records, recipient capacity, collection availability or safety rules. No live NGO network or messaging integration is assumed unless explicitly configured.
 
-Planned MVP capabilities:
-- Extract buyer requirements such as budget, preferred vehicle type, fuel, transmission, location, and purchase timeline.
-- Ask clarifying questions when important information is missing.
-- Search a dealership's approved inventory sheet or database.
-- Show vehicle matches with source record and last-updated time.
-- Draft customer replies for staff approval.
-- Log leads and next follow-up dates.
-- Summarise pending enquiries for dealership staff.
-
-## What AutoMate AI does not do yet
-
-The current Day 1–3 notebooks are learning prototypes. They are not connected to a live dealership, stock feed, WhatsApp, Telegram, or Google Sheets tool. They cannot verify real availability, prices, ownership, accident history, vehicle condition, or legal status. They do not book, reserve, negotiate, or sell vehicles.
-
-Never treat a model-generated answer as verified inventory data. A future connected version must rely on authorised, current records and show their freshness. Customer-facing messages and consequential changes should require staff approval in the initial MVP.
-
-## Daily learning and implementation
-
-### Day 1 — LLM chatbot foundation
-
-Required source: `Day-01/task.py`  
-Optional Colab notebook: `Day-01/AutoMate_AI_Day_01.ipynb`
-
-Practice LangChain model calls, system instructions, secure API-key use, and conversational memory.
-
-### Day 2 — Prompt engineering and Python foundations
-
-Required source: `Day-02/task.py`  
-Optional Colab notebook: `Day-02/AutoMate_AI_Day_02.ipynb`
-
-Practice role/facts/rules/format, few-shot prompting, JSON, dictionaries, type hints, decorators, memory, and error handling.
-
-### Day 3 — First basic LangChain agent
-
-Required source: `Day-03/task.py`  
-Test data: `Day-03/test.csv`  
-Optional Colab notebook: `Day-03/AutoMate_AI_Day_03.ipynb`
-
-Create the first basic agent, understand brain/instructions/tools/memory and the ReAct loop, and test ten dealership-assistant scenarios. This first agent has no external tools yet.
-
-### Day 4 — Dealership agent with tools and Google Sheets
-
-Required source: `Day-04/task.py`  
-Test prompts: `Day-04/test.csv`  
-Implementation guide: `Day-04/README.md`
-
-- Connect a LangChain agent to a dealership-owned Google Sheets workbook.
-- Search available vehicle inventory using `search_inventory`.
-- Calculate estimated vehicle-loan EMI with deterministic Python using `calculate_vehicle_emi`.
-- Validate customer enquiries with Pydantic and save consented leads using `save_qualified_lead`.
-- Handle API rate limits and connection failures.
-
-**Day 4 scope:** Google Sheets inventory lookup and lead logging are included. Customer messaging, vehicle booking, payment, live market data, and vehicle-condition verification are not connected.
-
-## Product documentation
-
-- [Product vision](docs/PRODUCT_VISION.md)
-- [Business model](docs/BUSINESS_MODEL.md)
-- [System architecture](docs/SYSTEM_ARCHITECTURE.md)
-- [Development roadmap](docs/DEVELOPMENT_ROADMAP.md)
-
-## Repository structure
-
-```text
-24B11AI084_DriveReady_OPC_2026/
-├── Day-01/
-│   ├── task.py
-│   ├── README.md
-│   └── AutoMate_AI_Day_01.ipynb
-├── Day-02/
-│   ├── task.py
-│   ├── README.md
-│   └── AutoMate_AI_Day_02.ipynb
-├── Day-03/
-│   ├── task.py
-│   ├── README.md
-│   ├── test.csv
-│   └── AutoMate_AI_Day_03.ipynb
-├── docs/
-│   ├── PRODUCT_VISION.md
-│   ├── BUSINESS_MODEL.md
-│   ├── SYSTEM_ARCHITECTURE.md
-│   └── DEVELOPMENT_ROADMAP.md
-└── requirements.txt
-```
-
-## Run the learning tasks
-
-Run the notebooks in Google Colab or use the `task.py` source files in a compatible environment. The current exercises use:
-- Day 1 and Day 2: Groq API via LangChain-Groq; Colab Secret `GROQ_API_KEY`.
-- Day 3: Google Gemini or OpenAI; Colab Secret `GOOGLE_API_KEY` or `OPENAI_API_KEY`.
-
-Install the packages listed in `requirements.txt` and any day-specific dependencies. Model identifiers and provider availability can change; check your provider's current model catalogue before running.
+## Daily learning
+- Day 1: LLM chatbot foundation — donation assistant prompt and conversation memory.
+- Day 2: Prompt engineering and Python foundations — donation intents, structured JSON and memory.
+- Day 3: First basic agent — donation support agent and test cases.
+- Day 4: Tools and Google Sheets — search recipients, validate donation details and log consented requests.
+- Day 5: Memory and RAG — thread memory and approved food-donation guidance.
+- Day 6: LangGraph workflows — route donation, recipient search, FAQ and general requests.
+- Day 7: Human hand-off and approval — pause before important donation actions.
+- Day 8: Supervisor and specialist agents — donation intake, NGO matching and operations.
+- Day 9: Telegram, Google Sheets and Gmail — controlled notifications and tracking, where configured.
+- Days 10–12: Add the trainer's remaining materials when those folders are supplied; do not invent their tasks.
 
 ## Product principles
-
-1. **Truth over fluency:** never invent vehicle stock, prices, mileage, or condition.
-2. **Human approval:** staff approve customer-facing messages and consequential changes.
-3. **Traceability:** show the source record and freshness of inventory information.
-4. **Least privilege:** connect only to the systems and data required.
-5. **Privacy by design:** collect only necessary customer data and define access and retention.
-6. **Cost-aware AI:** use ordinary code for calculations, filtering, validation, and scheduled work; use LLMs for language understanding and drafting.
-7. **Validate before scaling:** interview dealers and measure a pilot before expanding features.
+1. Truth over fluency: never invent food details, recipient capacity or collection status.
+2. Human food-safety checks: AI does not certify food as safe.
+3. Human approval: require approval before confirming assignments or consequential updates.
+4. Traceability: keep source records and timestamps.
+5. Privacy: collect only necessary donor/recipient information.
+6. Least privilege: use only authorised sheets, channels and accounts.
+7. Cost-aware AI: use Python for validation, matching and calculations; use LLMs for language tasks.
 
 ## Current status
-
-**Stage:** Learning prototypes and product discovery.  
-**Live dealership integrations:** None yet.  
-**Commercial launch:** Not started.
+Learning prototype and product discovery. Live donor/NGO integrations are not assumed. Use synthetic/sample records for tests and obtain permission before using real personal or organisation data.
 
 ## Security
-
-Never commit API keys, `.env` files, access tokens, customer personal data, or dealership credentials. Use Colab Secrets or a proper secret manager.
+Never commit API keys, .env files, access tokens, private service-account JSON, or personal data.
