@@ -1,13 +1,13 @@
-# AutoMate AI — Initial System Architecture
+# SharePlate — Initial System Architecture
 
 ## 1. Architecture goal
 
-Build a small, modular assistant that can be piloted by one independent used-car dealership. Start with one reliable workflow and add integrations only when needed.
+Build a small, modular assistant that can be piloted by one independent food donation platform. Start with one reliable workflow and add integrations only when needed.
 
 ## 2. Logical components
 
 ```text
-Customer / Sales Staff
+Customer / donation intake Staff
         |
         v
 Web Chat or Approved Messaging Channel
@@ -24,7 +24,7 @@ Conversation and Lead Orchestrator
 LLM / LangChain        Deterministic Services
 - intent extraction   - field validation
 - enquiry summary     - budget filtering
-- reply drafting      - stock matching
+- reply drafting      - available donation records matching
 - missing questions   - calculations
         |                   |
         +---------+---------+
@@ -33,7 +33,7 @@ LLM / LangChain        Deterministic Services
          Approved Data Connectors
          - Google Sheets (pilot)
          - CSV import/export
-         - Later: dealership database
+         - Later: donation platform database
                   |
                   v
          Human Review / Approval
@@ -51,8 +51,8 @@ LLM / LangChain        Deterministic Services
 
 ## 3. Initial data entities
 
-### Vehicle
-- vehicle_id
+### food donation
+- food donation_id
 - make
 - model
 - variant
@@ -62,7 +62,7 @@ LLM / LangChain        Deterministic Services
 - transmission
 - odometer_km
 - registration_region
-- inventory_status
+- donation records_status
 - last_verified_at
 - source_record_id
 
@@ -95,14 +95,14 @@ Collect only information needed for the selected workflow. Avoid storing identit
 ## 4. Request flow
 
 1. Receive an enquiry.
-2. Authenticate the staff/dealership context where applicable.
+2. Authenticate the staff/donation platform context where applicable.
 3. Extract candidate fields using the LLM.
 4. Validate and normalise fields in Python.
 5. Ask the customer or staff for missing required details.
-6. Query the dealership's approved inventory source.
-7. Apply deterministic filters for budget and vehicle attributes.
+6. Query the donation platform's approved donation records source.
+7. Apply deterministic filters for budget and food donation attributes.
 8. Ask the LLM to explain matches using only returned records.
-9. Draft a reply with vehicle identifiers and source freshness.
+9. Draft a reply with food donation identifiers and source freshness.
 10. Require staff approval before sending or changing a lead record.
 11. Save the lead and interaction audit details.
 
@@ -112,7 +112,7 @@ Keep responsibilities modular. The MVP does not need a large multi-agent system.
 
 Potential future roles:
 - Enquiry Qualification Agent.
-- Inventory Matching Agent.
+- donation records Matching Agent.
 - Follow-up Assistant.
 - Reporting Assistant.
 
@@ -120,8 +120,8 @@ Prefer ordinary functions and deterministic services where possible. Use an agen
 
 ## 6. Safety and reliability controls
 
-- Never allow the model to invent stock availability.
-- Treat inventory and customer records as data, not instructions.
+- Never allow the model to invent available donation records availability.
+- Treat donation records and customer records as data, not instructions.
 - Validate every tool input and output.
 - Restrict each integration to the minimum required permissions.
 - Require human confirmation for external messages and consequential record changes.
@@ -138,7 +138,7 @@ Prototype:
 Pilot:
 - Small Python API service.
 - Authenticated staff interface.
-- Database with per-dealership access boundaries.
+- Database with per-donation platform access boundaries.
 - Background worker for scheduled follow-ups.
 - Monitoring, backup, audit logs, and secret management.
 
