@@ -18,7 +18,7 @@ def sales(state):
     try:
         return {"order": parse_order(state["message"])}
     except ValueError:
-        return {"reply": "Enter name, menu item, positive quantity, YYYY-MM-DD."}
+        return {"reply": "Enter name, food categories item, positive quantity, YYYY-MM-DD."}
 
 
 def review(state):
