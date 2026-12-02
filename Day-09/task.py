@@ -1,11 +1,11 @@
-"""Replay the rental bot's Telegram, Sheets and Gmail routes offline."""
+"""Replay the donation bot's Telegram, Sheets and Gmail routes offline."""
 import sys
 from datetime import datetime, timedelta
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "AutoMate-AI"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "SharePlate-AI"))
 from bot import choices, route, setup
-from rentals import IST, connect
+from donations import IST, connect
 
 
 def main():
@@ -21,8 +21,8 @@ def main():
     start = datetime.now(IST) + timedelta(days=7)
     dates = f"{start:%Y-%m-%d} 18:00 | {start + timedelta(days=2):%Y-%m-%d} 18:00"
     assert "4200" in run(2, 1, "/quote Vizag | " + dates)
-    assert "2100/day" in run(2, 10, "Browse cars")
-    button = choices(db, 2, "Browse cars")["keyboard"][0][0]
+    assert "2100/day" in run(2, 10, "Browse food donations")
+    button = choices(db, 2, "Browse food donations")["keyboard"][0][0]
     run(2, 11, button)
     pickup, dropoff = dates.split(" | ")
     for day, text in enumerate([pickup, dropoff]):
@@ -33,8 +33,8 @@ def main():
     assert "4200" in reply
     run(2, 14, "Ravi")
     run(2, 15, "Submit request")
-    assert "pending" in run(2, 16, "My bookings")
-    assert "no booking" in run(3, 17, "My bookings")
+    assert "pending" in run(2, 16, "My collections")
+    assert "no collection" in run(3, 17, "My collections")
     run(3, 3, "/rent Sam | VIZ-01 | " + dates)
     assert "Owner access required" in run(2, 4, "/approve 1")
     run(1, 5, "/approve 1")
@@ -43,7 +43,7 @@ def main():
     run(1, 8, "/decline 2")
     assert rows == [1] and len(emails) == 1
     assert [who for who, text in messages] == [1, 1, 2, 3]
-    assert "Draft" in run(1, 9, "/promo weekend rentals")
+    assert "Draft" in run(1, 9, "/promo weekend donations")
     stamp = lambda value: value.replace("-", "").replace(" ", "").replace(":", "")
     assert "unavailable" in run(5, 30, f"/start trip_VIZ-01_{stamp(pickup)}_{stamp(dropoff)}")
     assert "4700" in run(5, 31, f"/start trip_VIZ-02_{stamp(pickup)}_{stamp(dropoff)}")
