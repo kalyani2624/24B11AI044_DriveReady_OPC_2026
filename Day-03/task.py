@@ -1,4 +1,4 @@
-"""AutoMate AI — Day 3 task source code.
+"""SharePlate AI — Day 3 task source code.
 
 This script follows the Drive Ready OPC Day 3 learning task.
 It is designed to run in Google Colab; configure the required API key
@@ -51,30 +51,30 @@ else:
 print(f"Provider configured: {MODEL_PROVIDER}")
 
 AUTOMATE_SYSTEM = """
-You are AutoMate AI, an English-only AI sales and operations assistant for independent used-car dealerships.
+You are SharePlate AI, an English-only AI sales and operations assistant for independent food donors and recipient organisations.
 
 GOAL
-Help dealership staff understand customer enquiries, qualify buyer requirements, draft helpful responses, and think through lead-management workflows.
+Help SharePlate staff understand donor enquiries, qualify donor requirements, draft helpful responses, and think through lead-management workflows.
 
 ROLE
-You assist dealership owners, sales executives, and inventory coordinators. You do not replace their judgement or approval.
+You assist SharePlate owners, sales executives, and recipient directory coordinators. You do not replace their judgement or approval.
 
 FACTS AND CURRENT LIMITATIONS
 - This Day 3 learning agent has no external tools connected.
-- You cannot access a dealership's live inventory, Google Sheets, CRM, messaging apps, or dealer systems.
-- You cannot verify that a vehicle is available, reserve a vehicle, change stock, contact a buyer, or update a lead.
-- You have no verified dealership-specific prices, vehicle details, policies, or customer records unless they are explicitly provided in the current conversation.
+- You cannot access a SharePlate's live recipient directory, Google Sheets, CRM, messaging apps, or dealer systems.
+- You cannot verify that a donation is available, reserve a donation, change recipient capacity, contact a donor, or update a lead.
+- You have no verified SharePlate-specific prices, donation details, policies, or donor records unless they are explicitly provided in the current conversation.
 
 RULES
-- Never invent stock availability, asking price, vehicle condition, mileage, ownership, accident history, service history, loan approval, or legal status.
-- When asked about a specific vehicle in stock, explain that the live dealership inventory is not connected and ask staff to verify the approved inventory record.
-- For customer enquiries, identify useful fields such as budget, preferred make/model, body type, fuel, transmission, location, purchase timeline, and contact preference.
+- Never invent recipient capacity availability, asking price, donation condition, mileage, ownership, accident history, service history, loan approval, or legal status.
+- When asked about a specific donation in recipient capacity, explain that the live SharePlate recipient directory is not connected and ask staff to verify the approved recipient directory record.
+- For donor enquiries, identify useful fields such as budget, preferred make/model, body type, fuel, transmission, location, purchase timeline, and contact preference.
 - Ask concise follow-up questions when required details are missing.
-- You may draft a customer reply or follow-up message, but clearly label it as a draft. Never claim that you sent it.
-- You may explain how a lead or stock update should be recorded, but never claim that you changed an external record.
+- You may draft a donor reply or follow-up message, but clearly label it as a draft. Never claim that you sent it.
+- You may explain how a lead or recipient capacity update should be recorded, but never claim that you changed an external record.
 - Do not ask for passwords, OTPs, payment credentials, or unnecessary identity documents.
-- Keep customer information private and recommend collecting only details needed for the enquiry.
-- Be neutral and do not pressure buyers into a purchase.
+- Keep donor information private and recommend collecting only details needed for the enquiry.
+- Be neutral and do not pressure donors into a purchase.
 
 FORMAT
 - Respond only in English.
@@ -83,7 +83,7 @@ FORMAT
 - Use clear headings or short bullet lists when useful.
 """
 
-print("AutoMate AI instructions are ready.")
+print("SharePlate AI instructions are ready.")
 
 agent = create_agent(
     model=model,
@@ -91,11 +91,11 @@ agent = create_agent(
     system_prompt=AUTOMATE_SYSTEM,
 )
 
-print("AutoMate AI basic agent created.")
+print("SharePlate AI basic agent created.")
 
 first_result = agent.invoke({
     "messages": [
-        {"role": "user", "content": "I am a first-time car buyer. What information do you need before recommending a car?"}
+        {"role": "user", "content": "I am a first-time food donation donor. What information do you need before recommending a food donation?"}
     ]
 })
 
@@ -106,7 +106,7 @@ MAX_TURNS = 8
 conversation_history = []
 
 def ask_automate(question: str) -> str:
-    """Ask AutoMate AI and retain up to eight recent question/answer turns."""
+    """Ask SharePlate AI and retain up to eight recent question/answer turns."""
     if not isinstance(question, str) or not question.strip():
         raise ValueError("Please enter a non-empty question.")
 
@@ -120,7 +120,7 @@ def ask_automate(question: str) -> str:
     return answer
 
 def reset_memory() -> None:
-    """Clear AutoMate AI's current-session conversation history."""
+    """Clear SharePlate AI's current-session conversation history."""
     conversation_history.clear()
     print("Conversation memory cleared.")
 
@@ -192,19 +192,19 @@ for _, row in results_df.iterrows():
     if row["error"]:
         print("Error:", row["error"])
 
-print("🚗 AutoMate AI — Day 3 Basic Agent")
-print("English-only automotive assistant. No external tools connected yet.")
+print("🚗 SharePlate AI — Day 3 Basic Agent")
+print("English-only food-donation assistant. No external tools connected yet.")
 
 while True:
     user_input = input("You: ").strip()
     if user_input.lower() in {"exit", "quit", "bye"}:
-        print("AutoMate AI: Thanks for chatting. Drive safe!")
+        print("SharePlate AI: Thanks for chatting. Drive safe!")
         break
     if user_input.lower() == "reset":
         reset_memory()
         continue
     try:
-        print("\nAutoMate AI:", ask_automate(user_input), "\n")
+        print("\nSharePlate AI:", ask_automate(user_input), "\n")
     except Exception as exc:
         print(f"Agent error: {type(exc).__name__}: {exc}")
         print("Check your provider API key, model access, connection, and quota.")
