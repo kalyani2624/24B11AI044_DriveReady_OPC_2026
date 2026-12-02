@@ -1,8 +1,8 @@
-# Day 3 — AutoMate AI: First Basic Dealership Assistant Agent
+# Day 3 — SharePlate: First Basic donation platform Assistant Agent
 
-Day 3 turns the Day 1–2 chatbot foundation into a basic LangChain agent and aligns its instructions with the product direction: an AI sales and operations assistant for independent used-car dealerships.
+Day 3 turns the Day 1–2 chatbot foundation into a basic LangChain agent and aligns its instructions with the product direction: an AI donation intake and operations assistant for independent food donors and recipient organisations.
 
-This follows the class demonstration using `create_agent` with a model and system prompt, but **no external tools connected yet**. Google Sheets, Telegram, inventory lookup, and messaging integrations are later development steps.
+This follows the class demonstration using `create_agent` with a model and system prompt, but **no external tools connected yet**. Google Sheets, Telegram, donation records lookup, and messaging integrations are later development steps.
 
 ## Day 3 learning topics
 
@@ -15,15 +15,15 @@ This follows the class demonstration using `create_agent` with a model and syste
 - Ten test scenarios with expected keyword groups.
 - Reviewing failures, improving instructions, and rerunning all tests.
 
-## AutoMate AI dealership scenario
+## SharePlate donation platform scenario
 
-The agent helps dealership staff understand customer enquiries, collect buyer requirements, prepare draft replies, and think through lead-management workflows.
+The agent helps donation platform staff understand customer enquiries, collect donor requirements, prepare draft replies, and think through lead-management workflows.
 
-It does **not** access live inventory, Google Sheets, CRM, or messaging services in this exercise. It cannot confirm availability, change stock, contact buyers, or send messages. It must clearly state when dealership records need staff verification.
+It does **not** access live donation records, Google Sheets, CRM, or messaging services in this exercise. It cannot confirm availability, change available donation records, contact donors, or send messages. It must clearly state when donation platform records need staff verification.
 
 ## Run in Google Colab
 
-1. Open `AutoMate_AI_Day_03.ipynb` in Google Colab, or run `task.py` in a compatible Colab environment.
+1. Open `SharePlate_AI_Day_03.ipynb` in Google Colab, or run `task.py` in a compatible Colab environment.
 2. Choose `MODEL_PROVIDER = "google"` or `"openai"`.
 3. Add the matching API key in Colab Secrets:
    - Google: `GOOGLE_API_KEY`
@@ -42,8 +42,8 @@ The CSV uses expected keyword groups as a first-pass screen. A keyword match doe
 
 - `task.py` — required Python source file.
 - `README.md` — task and implementation documentation.
-- `test.csv` — ten dealership-assistant evaluation scenarios.
-- `AutoMate_AI_Day_03.ipynb` — optional interactive Colab notebook.
+- `test.csv` — ten donation platform-assistant evaluation scenarios.
+- `SharePlate_AI_Day_03.ipynb` — optional interactive Colab notebook.
 
 ## Stack
 
