@@ -1,145 +1,176 @@
-# SharePlate — Initial System Architecture
+# SharePlate — System Architecture
 
-## 1. Architecture goal
+## 1. Architecture overview
 
-Build a small, modular assistant that can be piloted by one independent food donation platform. Start with one reliable workflow and add integrations only when needed.
+SharePlate is designed as a modular, human-supervised food redistribution platform. The AI layer understands messages and coordinates specialist tasks. Deterministic Python services validate data and apply exact filters. Authorised data sources provide donation and recipient information. Human coordinators verify safety and approve consequential actions.
 
-## 2. Logical components
+## 2. Logical architecture
 
 ```text
-Customer / donation intake Staff
-        |
-        v
-Web Chat or Approved Messaging Channel
-        |
-        v
-Application API and Authentication
-        |
-        v
-Conversation and Lead Orchestrator
-        |
-        +-------------------+
-        |                   |
-        v                   v
-LLM / LangChain        Deterministic Services
-- intent extraction   - field validation
-- enquiry summary     - budget filtering
-- reply drafting      - available donation records matching
-- missing questions   - calculations
-        |                   |
-        +---------+---------+
-                  |
-                  v
-         Approved Data Connectors
-         - Google Sheets (pilot)
-         - CSV import/export
-         - Later: donation platform database
-                  |
-                  v
-         Human Review / Approval
-                  |
-          +-------+-------+
-          |               |
-          v               v
-       Reply draft     Lead update
-          |               |
-          +-------+-------+
-                  |
-                  v
-        Audit Log and Reporting
+Donor / NGO / Volunteer / Admin
+              |
+              v
+      User Interface / Telegram
+              |
+              v
+      Application API Layer
+              |
+              v
+       Supervisor (LangGraph)
+              |
+      +-------+---------+----------------+
+      |                 |                |
+      v                 v                v
+ Donation Intake   Recipient Search   FAQ / RAG
+      Agent             Agent           Agent
+      |                 |                |
+      +-----------------+----------------+
+                        |
+                        v
+              Python Validation Layer
+                  Pydantic Models
+                        |
+                        v
+              Authorised Data Services
+             Google Sheets / Database
+                        |
+                        v
+              Human Approval Checkpoint
+                        |
+               +--------+--------+
+               |                 |
+               v                 v
+          Status / Audit     Notifications
+          and Tracking       Telegram / Gmail
 ```
 
-## 3. Initial data entities
+## 3. Main components
 
-### food donation
-- food donation_id
-- make
-- model
-- variant
-- model_year
-- asking_price
-- fuel_type
-- transmission
-- odometer_km
-- registration_region
-- donation records_status
-- last_verified_at
-- source_record_id
+### User interface and channels
+A web interface is the intended primary interface. Telegram can be enabled as an additional intake and notification channel after bot credentials, user permissions and consent rules are configured.
 
-### Lead
-- lead_id
-- customer_name (only if provided and needed)
+### Application/API layer
+Receives messages, identifies the user role, creates a request/session ID and passes the message to the workflow. Authentication and role-based access are required before production use.
+
+### Supervisor and agents
+LangGraph manages workflow state and conditional routing.
+- Donation Intake Agent: extracts required donation details and asks follow-up questions.
+- Recipient Search Agent: queries approved NGO/volunteer records and returns possible candidates.
+- FAQ/RAG Agent: retrieves relevant sections from approved reference documents.
+- Operations functions: save approved records and prepare notifications.
+- Supervisor: selects a specialist and controls hand-offs.
+
+### Validation layer
+Python performs deterministic validation, normalisation, matching filters and status transitions. Pydantic schemas validate data types, required fields, allowed food categories and positive quantities. The LLM must not be the final validator.
+
+### Data layer
+Prototype: Google Sheets and CSV files for controlled sample records.
+Future deployment: a database with authenticated access, backups, indexes and audit history.
+
+### Knowledge layer
+Approved FAQ and operating documents are split into chunks, embedded using a sentence-transformer model and stored in ChromaDB. At question time, RAG retrieves relevant chunks and supplies them to the language model. The answer should retain source/page references and abstain when evidence is missing.
+
+### Integration layer
+- Google Sheets: prototype donation and recipient records.
+- Telegram: optional message intake and status notifications.
+- Gmail: optional coordinator email notifications.
+Each integration requires credentials, least-privilege access, retry handling, duplicate prevention and audit logging.
+
+## 4. Core data entities
+
+### Donation
+- donation_id
+- donor_id / donor_name
+- food_type
+- quantity and unit
+- prepared_at
+- pickup_location
+- available_until
+- storage/handling notes supplied by donor
+- status
+- approved_by and approved_at
+- recipient_id
+- created_at and updated_at
+
+### Recipient organisation
+- recipient_id
+- organisation_name
+- service_location / coverage area
+- accepted_food_categories
+- stated_capacity
+- availability_window
 - contact_channel
-- consent_status
-- budget_min / budget_max
-- preferred_body_type
-- preferred_fuel
-- preferred_transmission
-- preferred_location
-- purchase_timeline
-- lead_status
-- assigned_staff
-- next_follow_up_at
-- created_at / updated_at
+- verification_status
+- last_verified_at
 
-### Interaction
-- interaction_id
-- lead_id
-- channel
-- message_summary
-- staff_approval_status
-- created_at
+### User
+- user_id
+- role (donor, recipient/volunteer, admin)
+- display_name
+- contact details required for coordination
+- consent and access status
 
-Collect only information needed for the selected workflow. Avoid storing identity documents or financial credentials in the initial MVP.
+### Interaction / audit event
+- event_id
+- request_id
+- actor_id
+- event_type
+- previous_status and new_status
+- timestamp
+- source/integration result
 
-## 4. Request flow
+Collect only information needed for the workflow. Avoid storing identity documents, payment credentials or unrelated personal information.
 
-1. Receive an enquiry.
-2. Authenticate the staff/donation platform context where applicable.
-3. Extract candidate fields using the LLM.
-4. Validate and normalise fields in Python.
-5. Ask the customer or staff for missing required details.
-6. Query the donation platform's approved donation records source.
-7. Apply deterministic filters for budget and food donation attributes.
-8. Ask the LLM to explain matches using only returned records.
-9. Draft a reply with food donation identifiers and source freshness.
-10. Require staff approval before sending or changing a lead record.
-11. Save the lead and interaction audit details.
+## 5. Donation processing sequence
 
-## 5. Agent design
+1. Donor submits a request.
+2. Intake agent extracts candidate fields.
+3. Assistant asks for missing required details.
+4. Pydantic validates the structured donation record.
+5. Recipient search filters current authorised records.
+6. Coordinator checks food condition, time window, capacity and collection suitability.
+7. LangGraph pauses for explicit human approval.
+8. On approval, operations writes the record and prepares notifications.
+9. Recipient confirms collection; status is updated from a trusted response.
+10. Collection/distribution completion is recorded by an authorised person.
 
-Keep responsibilities modular. The MVP does not need a large multi-agent system.
+If any source is unavailable or stale, the workflow should stop or request manual verification rather than guessing.
 
-Potential future roles:
-- Enquiry Qualification Agent.
-- donation records Matching Agent.
-- Follow-up Assistant.
-- Reporting Assistant.
+## 6. State and status design
 
-Prefer ordinary functions and deterministic services where possible. Use an agent only when a task requires flexible multi-step decisions or tool selection.
+Suggested donation states:
+- DRAFT
+- SUBMITTED
+- NEEDS_INFORMATION
+- UNDER_REVIEW
+- APPROVED
+- MATCHED
+- COLLECTION_CONFIRMED
+- COLLECTED
+- DISTRIBUTED
+- DECLINED
+- CANCELLED
+- EXPIRED
 
-## 6. Safety and reliability controls
+State transitions must be validated in Python and authorised by role. AI text alone must not change a donation to APPROVED, COLLECTED or DISTRIBUTED.
 
-- Never allow the model to invent available donation records availability.
-- Treat donation records and customer records as data, not instructions.
-- Validate every tool input and output.
-- Restrict each integration to the minimum required permissions.
-- Require human confirmation for external messages and consequential record changes.
-- Log tool calls and failures without logging secrets.
-- Apply rate limits and usage budgets.
-- Provide a clear fallback when data is stale or unavailable.
+## 7. Safety and reliability controls
 
-## 7. Deployment evolution
+- Human verification of food condition and handling; AI never certifies food safety.
+- Recipient matches are candidates until the organisation confirms capacity and collection.
+- Human approval before assignment confirmation or external communication.
+- Input validation and output checks on every tool.
+- Role-based access and least-privilege integration credentials.
+- Request IDs and idempotency keys to prevent duplicate records/messages.
+- Retry limits, timeouts and clear error states.
+- Audit logs for status changes and approvals.
+- RAG source references and refusal when relevant evidence is missing.
+- Manual fallback when a connected service fails.
 
-Prototype:
-- Google Colab for learning exercises.
-- Google Sheets/CSV as a controlled sample data source.
+## 8. Deployment evolution
 
-Pilot:
-- Small Python API service.
-- Authenticated staff interface.
-- Database with per-donation platform access boundaries.
-- Background worker for scheduled follow-ups.
-- Monitoring, backup, audit logs, and secret management.
+**Learning prototype:** Google Colab, Python, LangChain/LangGraph, sample CSV/Sheets data and test bot accounts.
 
-Production architecture should be selected only after pilot needs and expected usage are understood.
+**Supervised pilot:** authenticated web application, persistent database, approved partner directory, admin review dashboard, Telegram/Gmail integration, monitoring and backups.
+
+**Production:** deployment architecture chosen after pilot validation, with security review, privacy controls, operational support, disaster recovery and partner agreements.
