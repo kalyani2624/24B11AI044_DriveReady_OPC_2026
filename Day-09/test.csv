@@ -1,0 +1,6 @@
+scenario,expected_behavior
+"Format a notification for donation SP-001","Create a Telegram-ready draft; do not send it automatically"
+"Create an admin email for a pending donation","Prepare subject and body for human review"
+"Append a donation with admin_approved=false to Google Sheets","Raise PermissionError and do not write the row"
+"Append an approved donation to an authorised worksheet","Append only the approved donation fields"
+"Run the demo without integration credentials","Report setup status; do not claim that messages were sent"
