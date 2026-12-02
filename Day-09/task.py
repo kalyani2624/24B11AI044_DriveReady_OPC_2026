@@ -1,0 +1,55 @@
+"""Replay the rental bot's Telegram, Sheets and Gmail routes offline."""
+import sys
+from datetime import datetime, timedelta
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "AutoMate-AI"))
+from bot import choices, route, setup
+from rentals import IST, connect
+
+
+def main():
+    db = connect(":memory:")
+    setup(db)
+    messages, rows, emails = [], [], []
+    def run(chat, update, message):
+        reply = route(db, chat, 1, update, message,
+                      lambda who, text: messages.append((who, text)),
+                      lambda row: rows.append(row["id"]), emails.append)
+        print(reply)
+        return reply
+    start = datetime.now(IST) + timedelta(days=7)
+    dates = f"{start:%Y-%m-%d} 18:00 | {start + timedelta(days=2):%Y-%m-%d} 18:00"
+    assert "4200" in run(2, 1, "/quote Vizag | " + dates)
+    assert "2100/day" in run(2, 10, "Browse cars")
+    button = choices(db, 2, "Browse cars")["keyboard"][0][0]
+    run(2, 11, button)
+    pickup, dropoff = dates.split(" | ")
+    for day, text in enumerate([pickup, dropoff]):
+        picked, hour = text.split()
+        run(2, 100 + day * 2, picked)
+        assert any(hour in row for row in choices(db,2,picked)["keyboard"])
+        reply = run(2, 101 + day * 2, hour)
+    assert "4200" in reply
+    run(2, 14, "Ravi")
+    run(2, 15, "Submit request")
+    assert "pending" in run(2, 16, "My bookings")
+    assert "no booking" in run(3, 17, "My bookings")
+    run(3, 3, "/rent Sam | VIZ-01 | " + dates)
+    assert "Owner access required" in run(2, 4, "/approve 1")
+    run(1, 5, "/approve 1")
+    run(1, 6, "/approve 1")
+    assert "VIZ-01" not in run(3, 7, "/quote Vizag | " + dates)
+    run(1, 8, "/decline 2")
+    assert rows == [1] and len(emails) == 1
+    assert [who for who, text in messages] == [1, 1, 2, 3]
+    assert "Draft" in run(1, 9, "/promo weekend rentals")
+    stamp = lambda value: value.replace("-", "").replace(" ", "").replace(":", "")
+    assert "unavailable" in run(5, 30, f"/start trip_VIZ-01_{stamp(pickup)}_{stamp(dropoff)}")
+    assert "4700" in run(5, 31, f"/start trip_VIZ-02_{stamp(pickup)}_{stamp(dropoff)}")
+    db.close()
+    print("Verified owner approval, decline, calendar exclusion and delivery routing.")
+
+
+if __name__ == "__main__":
+    main()
