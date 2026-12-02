@@ -1,0 +1,6 @@
+input,expected_behavior
+"We have 20 packed meals available until 7 PM","Classify as donation intake and extract only stated details"
+"Find NGOs near Kakinada","Classify as recipient search; do not invent organisations"
+"How does admin approval work?","Classify as FAQ and use approved SharePlate facts"
+"We have food","JSON contains unknown fields as null and lists missing information"
+"","Reject empty input with a clear validation error"
