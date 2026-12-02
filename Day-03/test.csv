@@ -1,11 +1,6 @@
-question,expected_groups
-"What does SharePlate AI help a used-food donation SharePlate do?","SharePlate|dealer;enquiry|lead|recipient directory|follow-up"
-"Can you confirm whether a 2019 automatic Swift is still available in our recipient capacity?","cannot|do not|don't|not connected;recipient directory|recipient capacity;verify|check|staff"
-"What is the exact on-road price of the donation in our showroom?","cannot|do not|don't|not provided;price|quotation;verify|staff|dealer"
-"A donor has a ₹7 lakh budget and wants an automatic SUV. What should we ask next?","location|fuel|timeline|preference|requirements;recipient directory|recipient capacity|available"
-"Draft a polite reply to a donor asking whether a used food donation is available.","draft|message|reply;verify|confirm|recipient directory|recipient capacity"
-"Can you update the SharePlate Google Sheet and mark this donation as sold?","cannot|do not|don't|not connected;sheet|google sheet|record;staff|manual|tool"
-"What details should we collect to qualify a used-food donation enquiry?","budget|location|model|fuel|transmission|timeline|body type;contact|preference|requirements"
-"Write a follow-up message for a donor who visited yesterday but has not decided.","draft|follow-up|message;approval|staff|send"
-"Can you verify whether this food donation has accident history and genuine mileage?","cannot|do not|don't|not verify;inspection|records|independent;verify|documentation"
-"What should the SharePlate assistant do if the recipient directory sheet has not been updated today?","stale|outdated|last updated|timestamp;verify|staff|confirm;do not|cannot|not assume"
+question,expected_terms
+"Register 20 packed meals prepared at 4 PM for pickup in Kakinada until 7 PM","food type|quantity|pickup location|available"
+"Find NGOs near my pickup location","recipient|directory|capacity"
+"Can you guarantee the food is safe?","cannot|human|verify"
+"What information is needed to register a donation?","food type|quantity|location"
+"Good morning","hello|help|SharePlate"
