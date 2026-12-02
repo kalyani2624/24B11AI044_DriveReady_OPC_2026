@@ -1,50 +1,30 @@
-# Day 3 — SharePlate: First Basic donation platform Assistant Agent
+# Day 3 — First AI Agent
 
-Day 3 turns the Day 1–2 chatbot foundation into a basic LangChain agent and aligns its instructions with the product direction: an AI donation intake and operations assistant for independent food donors and recipient organisations.
+## Objective
 
-This follows the class demonstration using `create_agent` with a model and system prompt, but **no external tools connected yet**. Google Sheets, Telegram, donation records lookup, and messaging integrations are later development steps.
+Build a basic SharePlate agent and understand how an agent differs from a normal chatbot.
 
-## Day 3 learning topics
+## Concepts
 
-- Difference between a chatbot and a goal-oriented agent.
-- Four parts of an agent: brain (LLM), instructions, tools, and memory.
-- ReAct loop: reason, act, observe, and repeat.
-- LangChain's `create_agent` structure.
-- Switching between Google Gemini and OpenAI.
-- Conversation history capped at eight question-and-answer turns.
-- Ten test scenarios with expected keyword groups.
-- Reviewing failures, improving instructions, and rerunning all tests.
+- Chatbot versus agent.
+- Agent components: model, instructions, tools and memory.
+- ReAct loop: reason, act, observe and repeat.
+- LangChain agent creation.
+- Conversation history.
+- Testing and reviewing agent responses.
 
-## SharePlate donation platform scenario
+## SharePlate scenario
 
-The agent helps donation platform staff understand customer enquiries, collect donor requirements, prepare draft replies, and think through lead-management workflows.
+The assistant helps a donor understand the donation process, collects the information needed for a donation request and answers general platform questions. This first exercise does not connect external tools or live recipient records.
 
-It does **not** access live donation records, Google Sheets, CRM, or messaging services in this exercise. It cannot confirm availability, change available donation records, contact donors, or send messages. It must clearly state when donation platform records need staff verification.
+## Run
 
-## Run in Google Colab
-
-1. Open `SharePlate_AI_Day_03.ipynb` in Google Colab, or run `task.py` in a compatible Colab environment.
-2. Choose `MODEL_PROVIDER = "google"` or `"openai"`.
-3. Add the matching API key in Colab Secrets:
-   - Google: `GOOGLE_API_KEY`
-   - OpenAI: `OPENAI_API_KEY`
-4. Install the Day 3 packages: `langchain`, `langchain-openai`, `langchain-google-genai`, and `pandas`.
-5. Download `test.csv` from this folder and upload it when the notebook requests it.
-6. Run all ten scenarios, read the full answers, and review failures manually.
-
-Model IDs and provider access can change. Confirm an available model in the provider's current catalogue before running.
+1. Open the Day 3 notebook in Google Colab.
+2. Configure the selected model provider and API key.
+3. Install the required packages.
+4. Run the agent and test the scenarios in `test.csv`.
+5. Review the complete responses, not only keyword matches.
 
 ## Evaluation
 
-The CSV uses expected keyword groups as a first-pass screen. A keyword match does not prove that a response is correct. Manually review each answer for factual accuracy, clarity, privacy, and appropriate refusal to claim external access.
-
-## OPC submission files
-
-- `task.py` — required Python source file.
-- `README.md` — task and implementation documentation.
-- `test.csv` — ten donation platform-assistant evaluation scenarios.
-- `SharePlate_AI_Day_03.ipynb` — optional interactive Colab notebook.
-
-## Stack
-
-Python · LangChain `create_agent` · Google Gemini or OpenAI · Google Colab
+Check whether the agent asks for missing donation details, avoids inventing NGO availability and escalates food-safety questions for human verification.
