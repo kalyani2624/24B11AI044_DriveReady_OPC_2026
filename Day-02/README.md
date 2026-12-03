@@ -31,3 +31,16 @@ Classify incoming messages into donation registration, recipient search, platfor
 ## Limitations
 
 The exercise uses sample inputs. It does not create real donations or contact NGOs.
+
+"Day 2 develops a SharePlate assistant that classifies user messages, extracts donation details into JSON, validates the extracted data, and provides neutral food-category guidance using Python, LangChain and Groq."
+
+Example:
+
+User: We have 20 packed meals in Kakinada until 7 PM
+
+Program:
+- Intent: donation_intake
+- Food type: packed meals
+- Quantity: 20
+- Pickup location: Kakinada
+- Available until: 7 PM
