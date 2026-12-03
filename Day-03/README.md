@@ -28,3 +28,10 @@ The assistant helps a donor understand the donation process, collects the inform
 ## Evaluation
 
 Check whether the agent asks for missing donation details, avoids inventing NGO availability and escalates food-safety questions for human verification.
+
+## Important limitations:
+- NGO directory connect cheyyaledhu.
+- Donation database lo save cheyyaledhu.
+- Telegram messaging implement cheyyaledhu.
+- Food safety certification cheyyaledhu.
+- Day 3 task.py and notebook implementations different.
