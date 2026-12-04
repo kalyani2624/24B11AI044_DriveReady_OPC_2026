@@ -1,57 +1,68 @@
-"""Day 4: SharePlate tools, Pydantic validation and Google Sheets."""
+
+"""Day 4: SharePlate Agent with Tools and CSV Storage."""
+
 import os
+import csv
 import uuid
 from datetime import datetime, timezone
 from typing import Literal
 
-import gspread
-from google.colab import auth, userdata
-from google.auth import default
+from dotenv import load_dotenv
+from pydantic import BaseModel, Field, ValidationError
+
 from langchain.agents import create_agent
 from langchain.tools import tool
 from langchain_groq import ChatGroq
-from pydantic import BaseModel, Field, ValidationError
 
-MODEL_ID = "openai/gpt-oss-20b"
-SHEET_NAME = "SharePlate Donation Records"
+
+# 1. Load API key
+load_dotenv("Day-01/.env")
+
+if not os.getenv("GROQ_API_KEY"):
+    raise ValueError("GROQ_API_KEY is missing from .env")
+
+
+# 2. CSV file setup
+CSV_FILE = "Day-04/donations.csv"
+
 HEADERS = [
-    "donation_id", "donor_name", "food_type", "quantity", "unit",
-    "location", "available_until", "created_at_utc",
+    "donation_id",
+    "donor_name",
+    "food_type",
+    "quantity",
+    "unit",
+    "location",
+    "available_until",
+    "created_at_utc"
 ]
 
-api_key = userdata.get("GROQ_API_KEY")
-if not api_key:
-    raise ValueError("Add GROQ_API_KEY in Colab Secrets and enable notebook access.")
-os.environ["GROQ_API_KEY"] = api_key
+if not os.path.exists(CSV_FILE):
+    with open(CSV_FILE, "w", newline="", encoding="utf-8") as file:
+        writer = csv.DictWriter(file, fieldnames=HEADERS)
+        writer.writeheader()
 
-auth.authenticate_user()
-credentials, _ = default()
-client = gspread.authorize(credentials)
 
-try:
-    workbook = client.open(SHEET_NAME)
-except gspread.SpreadsheetNotFound:
-    workbook = client.create(SHEET_NAME)
-
-try:
-    worksheet = workbook.worksheet("Donations")
-except gspread.WorksheetNotFound:
-    worksheet = workbook.add_worksheet(title="Donations", rows=1000, cols=len(HEADERS))
-
-if not worksheet.row_values(1):
-    worksheet.update("A1", [HEADERS])
-elif worksheet.row_values(1) != HEADERS:
-    raise ValueError("The Donations worksheet headers do not match the expected schema.")
-
+# 3. Pydantic Donation Model
 class DonationRecord(BaseModel):
-    """Required, validated fields for a food donation record."""
     donor_name: str = Field(min_length=1, max_length=100)
-    food_type: Literal["prepared meals", "packed food", "groceries", "bakery items"]
+
+    food_type: Literal[
+        "prepared meals",
+        "packed food",
+        "groceries",
+        "bakery items"
+    ]
+
     quantity: float = Field(gt=0)
+
     unit: Literal["meals", "kg", "packs", "boxes"]
+
     location: str = Field(min_length=2, max_length=150)
+
     available_until: str = Field(min_length=3, max_length=80)
 
+
+# 4. Register Donation Tool
 @tool
 def register_donation(
     donor_name: str,
@@ -60,89 +71,152 @@ def register_donation(
     unit: str,
     location: str,
     available_until: str,
-    donor_consent: bool,
+    donor_consent: bool
 ) -> str:
-    """Validate and record a donation after the donor agrees to store the details.
+    """Validate and save donation after explicit donor consent."""
 
-    Args:
-        donor_name: Name of the donor or organisation.
-        food_type: prepared meals, packed food, groceries, or bakery items.
-        quantity: Positive quantity offered.
-        unit: meals, kg, packs, or boxes.
-        location: Collection location or area.
-        available_until: Time until which the donor says the food is available.
-        donor_consent: True only after the donor explicitly agrees to record the details.
-    """
     if donor_consent is not True:
-        return "Not saved. Ask the donor for permission before recording the details."
+        return "Not saved. Donor permission is required."
+
     try:
         record = DonationRecord(
-            donor_name=donor_name,
+            donor_name=donor_name.strip(),
             food_type=food_type.lower().strip(),
             quantity=quantity,
             unit=unit.lower().strip(),
-            location=location,
-            available_until=available_until,
+            location=location.strip(),
+            available_until=available_until.strip()
         )
+
         donation_id = str(uuid.uuid4())[:8].upper()
-        worksheet.append_row([
-            donation_id, record.donor_name, record.food_type, record.quantity,
-            record.unit, record.location, record.available_until,
-            datetime.now(timezone.utc).isoformat(),
-        ], value_input_option="USER_ENTERED")
-        return f"Donation {donation_id} recorded successfully."
+
+        with open(CSV_FILE, "a", newline="", encoding="utf-8") as file:
+            writer = csv.DictWriter(file, fieldnames=HEADERS)
+
+            writer.writerow({
+                "donation_id": donation_id,
+                "donor_name": record.donor_name,
+                "food_type": record.food_type,
+                "quantity": record.quantity,
+                "unit": record.unit,
+                "location": record.location,
+                "available_until": record.available_until,
+                "created_at_utc": datetime.now(timezone.utc).isoformat()
+            })
+
+        return f"Donation {donation_id} recorded successfully in CSV."
+
     except ValidationError as error:
         return f"Validation failed: {error}"
-    except Exception as error:
-        return f"Could not confirm the record was saved ({type(error).__name__}). Ask staff to check the sheet."
 
+    except Exception as error:
+        return f"Could not save record: {type(error).__name__}"
+
+
+# 5. List Donation Records Tool
 @tool
 def list_donation_records() -> str:
-    """List donation records already present in the SharePlate Donations worksheet."""
+    """Read existing donation records from the local CSV file."""
+
     try:
-        rows = worksheet.get_all_records()
+        with open(CSV_FILE, "r", newline="", encoding="utf-8") as file:
+            rows = list(csv.DictReader(file))
+
         if not rows:
             return "No donation records are currently present."
+
         return "\n".join(
-            f"{r.get('donation_id')} | {r.get('food_type')} | {r.get('quantity')} "
-            f"{r.get('unit')} | {r.get('location')} | available until {r.get('available_until')}"
+            f"{r['donation_id']} | {r['food_type']} | "
+            f"{r['quantity']} {r['unit']} | {r['location']} | "
+            f"Available until {r['available_until']}"
             for r in rows[-10:]
         )
+
     except Exception as error:
-        return f"Could not read the donation sheet ({type(error).__name__})."
+        return f"Could not read records: {type(error).__name__}"
 
-SYSTEM_PROMPT = """You are SharePlate AI, a food-donation coordination assistant.
-Collect donor name, food type, quantity, unit, location and available-until time.
-Ask for missing details. Before recording, ask for explicit permission.
-Use register_donation only after permission is clearly given.
-Use list_donation_records only to report records actually in the sheet.
-Never claim food is safe, never certify suitability, and never claim an NGO has capacity
-unless verified by an authorised person using current records. Be concise and truthful."""
 
-model = ChatGroq(model=MODEL_ID, temperature=0.2, max_retries=3)
-agent = create_agent(model=model, tools=[register_donation, list_donation_records],
-                     system_prompt=SYSTEM_PROMPT)
+# 6. System Prompt
+SYSTEM_PROMPT = """
+You are SharePlate AI, a food donation assistant.
 
-def run_chat() -> None:
-    """Start a simple SharePlate donation assistant session."""
+Collect:
+- Donor name
+- Food type
+- Quantity
+- Unit
+- Location
+- Available-until time
+
+Rules:
+1. Ask for all missing information.
+2. Summarize all donation details before saving.
+3. Ask the donor for explicit consent.
+4. Call register_donation only after the donor
+   confirms the complete summary.
+5. Never treat incomplete information as consent.
+6. Never save without consent.
+7. Never certify food safety.
+8. Never invent NGO availability or capacity.
+9. Never claim collection is confirmed.
+"""
+
+# 7. Create AI Agent
+model = ChatGroq(
+    model="openai/gpt-oss-20b",
+    temperature=0.2,
+    max_retries=3
+)
+
+agent = create_agent(
+    model=model,
+    tools=[
+        register_donation,
+        list_donation_records
+    ],
+    system_prompt=SYSTEM_PROMPT
+)
+
+
+# 8. Chat Interface
+def run_chat():
     history = []
-    print("SharePlate AI — Day 4. Type 'exit' to stop or 'reset' to clear memory.")
+
+    print("\n===== SharePlate AI Agent =====")
+    print("Type 'exit' to stop.")
+    print("Type 'reset' to clear conversation.")
+
     while True:
         question = input("\nYou: ").strip()
-        if question.lower() in {"exit", "quit"}:
+
+        if question.lower() in ["exit", "quit"]:
+            print("Chat ended.")
             break
+
         if question.lower() == "reset":
             history.clear()
             print("Conversation reset.")
             continue
+
         if not question:
+            print("Please enter a message.")
             continue
+
         try:
-            result = agent.invoke({"messages": history + [{"role": "user", "content": question}]})
+            result = agent.invoke({
+                "messages": history + [
+                    {"role": "user", "content": question}
+                ]
+            })
+
             history = result["messages"][-16:]
-            print("\nSharePlate AI:", result["messages"][-1].content)
+
+            print("\nSharePlate AI:",
+                  result["messages"][-1].content)
+
         except Exception as error:
-            print(f"Request failed: {type(error).__name__}. Check API and Google Sheets access.")
+            print("Request failed:", type(error).__name__)
+
 
 if __name__ == "__main__":
     run_chat()

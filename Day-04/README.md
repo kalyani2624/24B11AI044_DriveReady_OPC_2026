@@ -33,3 +33,16 @@ A donation record may include donation ID, donor organisation, food category, qu
 ## Safety
 
 A successful schema validation does not mean that food is safe. Food condition and recipient suitability require human verification. Do not automatically confirm a collection.
+
+## pydantic 
+Pydantic is a Python library used to validate data based on the rules we define.
+
+Pydantic = Checks whether donation data is valid.
+
+## google spread sheet
+Google Sheets integration means connecting Python code to a Google Sheet so that the program can:
+- Store donation records as rows.
+- Read existing donation records.
+- Display saved donation details.
+
+Authenticate → Authorize → Open/Create Sheet → Store Records
