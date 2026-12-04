@@ -27,3 +27,7 @@ A request reaches the supervisor, which routes it to the relevant specialist. Wh
 ## Verification
 
 Test an FAQ, an incomplete donation request, a recipient search, an approved assignment and a rejected assignment. Review the logs and confirm that only approved actions update the donation record.
+
+Single agent: One agent tries to handle every task.
+
+Multi-agent: Different agents handle different tasks, and a supervisor coordinates them.
