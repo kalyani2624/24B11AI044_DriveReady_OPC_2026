@@ -1,0 +1,150 @@
+
+.chatbot-container {
+  position: fixed;
+  right: 28px;
+  bottom: 25px;
+  z-index: 100;
+}
+
+.chat-toggle {
+  width: 62px;
+  height: 62px;
+  border: none;
+  border-radius: 50%;
+  background: #16834e;
+  color: white;
+  font-size: 27px;
+  cursor: pointer;
+  box-shadow: 0 6px 22px rgba(22, 131, 78, 0.3);
+  transition: 0.3s;
+}
+
+.chat-toggle:hover {
+  transform: scale(1.08);
+  background: #105d38;
+}
+
+.chat-window {
+  width: 340px;
+  height: 440px;
+  background: white;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.16);
+  margin-bottom: 15px;
+  display: flex;
+  flex-direction: column;
+  animation: chatAppear 0.25s ease;
+}
+
+.chat-header {
+  background: #176b43;
+  color: white;
+  padding: 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.chat-header h3 {
+  font-size: 17px;
+}
+
+.chat-header span {
+  display: block;
+  color: #c8f2d5;
+  font-size: 11px;
+  margin-top: 5px;
+}
+
+.chat-header button {
+  border: none;
+  background: transparent;
+  color: white;
+  font-size: 27px;
+  cursor: pointer;
+}
+
+.chat-messages {
+  flex: 1;
+  padding: 15px;
+  overflow-y: auto;
+  background: #f7fbf8;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.message {
+  max-width: 85%;
+  padding: 11px 13px;
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.message.bot {
+  align-self: flex-start;
+  background: white;
+  color: #294b36;
+  border: 1px solid #e5eee7;
+}
+
+.message.user {
+  align-self: flex-end;
+  background: #16834e;
+  color: white;
+}
+
+.chat-input {
+  display: flex;
+  padding: 12px;
+  gap: 8px;
+  border-top: 1px solid #edf1ed;
+}
+
+.chat-input input {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid #dce8df;
+  border-radius: 9px;
+  padding: 11px;
+  outline: none;
+  font-family: inherit;
+}
+
+.chat-input input:focus {
+  border-color: #16834e;
+}
+
+.chat-input button {
+  width: 42px;
+  border: none;
+  border-radius: 9px;
+  background: #16834e;
+  color: white;
+  cursor: pointer;
+  font-size: 18px;
+}
+
+@keyframes chatAppear {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 400px) {
+  .chatbot-container {
+    right: 15px;
+    bottom: 15px;
+  }
+
+  .chat-window {
+    width: calc(100vw - 30px);
+  }
+}
